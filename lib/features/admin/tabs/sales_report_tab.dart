@@ -8,6 +8,7 @@ import '../../../core/providers/transaction_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/kg_widgets.dart';
+import '../widgets/sales_report_charts.dart';
 
 class SalesReportTab extends StatefulWidget {
   const SalesReportTab({super.key});
@@ -277,6 +278,18 @@ class _SalesReportTabState extends State<SalesReportTab> {
                     ),
                   ),
                 ],
+              ),
+            ),
+          ),
+
+          // Grafik Penjualan Interaktif (Tren Omzet & Komposisi Pembayaran)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+              child: SalesReportChartsCard(
+                transactions: filtered,
+                period: _selectedPeriod,
+                showCartBreakdown: activeCartId == 'Semua',
               ),
             ),
           ),

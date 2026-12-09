@@ -5,6 +5,7 @@ import '../../../core/providers/auth_provider.dart';
 import '../../../core/providers/cart_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/kg_widgets.dart';
+import '../../../core/widgets/smooth_bottom_nav_bar.dart';
 import '../../auth/screens/login_screen.dart';
 import '../tabs/penjual_dashboard_tab.dart';
 import '../tabs/penjual_pos_tab.dart';
@@ -22,23 +23,47 @@ class PenjualShell extends StatefulWidget {
 
 class _PenjualShellState extends State<PenjualShell> {
   late int _selectedIndex;
+  late final List<Widget> _screens;
 
-  final List<_PenjualNavItem> _navItems = const [
-    _PenjualNavItem(icon: Icons.dashboard_outlined, activeIcon: Icons.dashboard_rounded, label: 'Dashboard'),
-    _PenjualNavItem(icon: Icons.point_of_sale_outlined, activeIcon: Icons.point_of_sale_rounded, label: 'Kasir'),
-    _PenjualNavItem(
+  final List<SmoothNavItem> _navItems = const [
+    SmoothNavItem(
+      icon: Icons.dashboard_outlined,
+      activeIcon: Icons.dashboard_rounded,
+      label: 'Dashboard',
+    ),
+    SmoothNavItem(
+      icon: Icons.point_of_sale_outlined,
+      activeIcon: Icons.point_of_sale_rounded,
+      label: 'Kasir',
+    ),
+    SmoothNavItem(
       icon: Icons.local_cafe_outlined,
       activeIcon: Icons.local_cafe_rounded,
       label: 'Menu',
     ),
-    _PenjualNavItem(icon: Icons.inventory_2_outlined, activeIcon: Icons.inventory_2_rounded, label: 'Stok'),
-    _PenjualNavItem(icon: Icons.receipt_long_outlined, activeIcon: Icons.receipt_long_rounded, label: 'Riwayat'),
+    SmoothNavItem(
+      icon: Icons.inventory_2_outlined,
+      activeIcon: Icons.inventory_2_rounded,
+      label: 'Stok',
+    ),
+    SmoothNavItem(
+      icon: Icons.receipt_long_outlined,
+      activeIcon: Icons.receipt_long_rounded,
+      label: 'Riwayat',
+    ),
   ];
 
   @override
   void initState() {
     super.initState();
     _selectedIndex = widget.initialTabIndex.clamp(0, _navItems.length - 1);
+    _screens = [
+      PenjualDashboardTab(onNavigateToTab: switchTab),
+      const PenjualPosTab(),
+      const PenjualMenuTab(),
+      const PenjualStockTab(),
+      const PenjualHistoryTab(),
+    ];
   }
 
   void switchTab(int index) {
@@ -56,14 +81,6 @@ class _PenjualShellState extends State<PenjualShell> {
 
     final cartName = userCart?.name ?? 'Gerobak';
     final sellerName = user?.name ?? 'Penjual';
-
-    final List<Widget> screens = [
-      PenjualDashboardTab(onNavigateToTab: switchTab),
-      const PenjualPosTab(),
-      const PenjualMenuTab(),
-      const PenjualStockTab(),
-      const PenjualHistoryTab(),
-    ];
 
     return Scaffold(
       backgroundColor: AppTheme.bgMain,
@@ -130,39 +147,14 @@ class _PenjualShellState extends State<PenjualShell> {
           const SizedBox(width: 8),
         ],
       ),
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: screens,
+      body: SmoothTabView(
+        currentIndex: _selectedIndex,
+        children: _screens,
       ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          border: const Border(top: BorderSide(color: AppTheme.borderColor)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 8,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (i) => setState(() => _selectedIndex = i),
-          backgroundColor: Colors.transparent,
-          indicatorColor: AppTheme.primary,
-          surfaceTintColor: Colors.transparent,
-          destinations: _navItems
-              .map(
-                (item) => NavigationDestination(
-                  icon: Icon(item.icon, size: 22),
-                  selectedIcon:
-                      Icon(item.activeIcon, size: 22, color: AppTheme.textMain),
-                  label: item.label,
-                ),
-              )
-              .toList(),
-        ),
+      bottomNavigationBar: SmoothBottomNavBar(
+        items: _navItems,
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (i) => setState(() => _selectedIndex = i),
       ),
     );
   }
@@ -206,16 +198,4 @@ class _PenjualShellState extends State<PenjualShell> {
       );
     }
   }
-}
-
-class _PenjualNavItem {
-  final IconData icon;
-  final IconData activeIcon;
-  final String label;
-
-  const _PenjualNavItem({
-    required this.icon,
-    required this.activeIcon,
-    required this.label,
-  });
 }

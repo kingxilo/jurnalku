@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/kg_widgets.dart';
+import '../../../core/widgets/smooth_bottom_nav_bar.dart';
 import '../../auth/screens/login_screen.dart';
 import '../tabs/admin_dashboard_tab.dart';
 import '../tabs/menu_management_tab.dart';
@@ -20,16 +21,32 @@ class AdminShell extends StatefulWidget {
 class _AdminShellState extends State<AdminShell> {
   int _selectedIndex = 0;
 
-  final List<_NavItem> _navItems = const [
-    _NavItem(icon: Icons.dashboard_outlined, activeIcon: Icons.dashboard_rounded, label: 'Dashboard'),
-    _NavItem(
+  final List<SmoothNavItem> _navItems = const [
+    SmoothNavItem(
+      icon: Icons.dashboard_outlined,
+      activeIcon: Icons.dashboard_rounded,
+      label: 'Dashboard',
+    ),
+    SmoothNavItem(
       icon: Icons.local_cafe_outlined,
       activeIcon: Icons.local_cafe_rounded,
       label: 'Menu',
     ),
-    _NavItem(icon: Icons.people_outline_rounded, activeIcon: Icons.people_rounded, label: 'Penjual'),
-    _NavItem(icon: Icons.inventory_2_outlined, activeIcon: Icons.inventory_2_rounded, label: 'Stok'),
-    _NavItem(icon: Icons.bar_chart_outlined, activeIcon: Icons.bar_chart_rounded, label: 'Laporan'),
+    SmoothNavItem(
+      icon: Icons.people_outline_rounded,
+      activeIcon: Icons.people_rounded,
+      label: 'Penjual',
+    ),
+    SmoothNavItem(
+      icon: Icons.inventory_2_outlined,
+      activeIcon: Icons.inventory_2_rounded,
+      label: 'Stok',
+    ),
+    SmoothNavItem(
+      icon: Icons.bar_chart_outlined,
+      activeIcon: Icons.bar_chart_rounded,
+      label: 'Laporan',
+    ),
   ];
 
   final List<Widget> _screens = const [
@@ -93,39 +110,14 @@ class _AdminShellState extends State<AdminShell> {
           const SizedBox(width: 8),
         ],
       ),
-      body: IndexedStack(
-        index: _selectedIndex,
+      body: SmoothTabView(
+        currentIndex: _selectedIndex,
         children: _screens,
       ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          border: const Border(top: BorderSide(color: AppTheme.borderColor)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 8,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (i) => setState(() => _selectedIndex = i),
-          backgroundColor: Colors.transparent,
-          indicatorColor: AppTheme.primary,
-          surfaceTintColor: Colors.transparent,
-          destinations: _navItems
-              .map(
-                (item) => NavigationDestination(
-                  icon: Icon(item.icon, size: 22),
-                  selectedIcon:
-                      Icon(item.activeIcon, size: 22, color: AppTheme.textMain),
-                  label: item.label,
-                ),
-              )
-              .toList(),
-        ),
+      bottomNavigationBar: SmoothBottomNavBar(
+        items: _navItems,
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (i) => setState(() => _selectedIndex = i),
       ),
     );
   }
@@ -169,16 +161,4 @@ class _AdminShellState extends State<AdminShell> {
       );
     }
   }
-}
-
-class _NavItem {
-  final IconData icon;
-  final IconData activeIcon;
-  final String label;
-
-  const _NavItem({
-    required this.icon,
-    required this.activeIcon,
-    required this.label,
-  });
 }
