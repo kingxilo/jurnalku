@@ -126,37 +126,19 @@ class _PenjualHistoryTabState extends State<PenjualHistoryTab> {
                 ),
                 const SizedBox(height: 14),
 
-                // Filter Buttons (Semua, QRIS, Tunai)
+                // Filter Buttons (Smooth Interactive Chips)
                 Row(
                   children: ['Semua', 'QRIS', 'Tunai'].map((method) {
-                    final isSel = _selectedPaymentMethod == method;
                     return Padding(
                       padding: const EdgeInsets.only(right: 8),
-                      child: GestureDetector(
-                        onTap: () => setState(() => _selectedPaymentMethod = method),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 7),
-                          decoration: BoxDecoration(
-                            gradient: isSel ? AppTheme.yellowButtonGradient : null,
-                            color: isSel ? null : AppTheme.bgCard,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: isSel ? AppTheme.primary : AppTheme.borderColor,
-                            ),
-                            boxShadow: isSel ? AppTheme.primaryShadow : null,
-                          ),
-                          child: Text(
-                            method,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight:
-                                  isSel ? FontWeight.w800 : FontWeight.w500,
-                              color: isSel ? AppTheme.textMain : AppTheme.textMuted,
-                            ),
-                          ),
-                        ),
+                      child: SmoothFilterChip(
+                        label: method,
+                        isSelected: _selectedPaymentMethod == method,
+                        fontSize: 11,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 7),
+                        onTap: () =>
+                            setState(() => _selectedPaymentMethod = method),
                       ),
                     );
                   }).toList(),

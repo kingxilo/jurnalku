@@ -544,7 +544,8 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
                                 setState(() => _searchQuery = '');
                               },
                             ),
-                          GestureDetector(
+                          SmoothPressScale(
+                            pressedScale: 0.92,
                             onTap: () => _showFilterModal(context),
                             child: Container(
                               margin: const EdgeInsets.only(right: 8, top: 6, bottom: 6),
@@ -592,48 +593,25 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
                 ),
                 const SizedBox(height: 12),
 
-                // Category Chips (Brewly Style)
+                // Category Chips (Smooth Interactive Chips)
                 SizedBox(
                   height: 38,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
-                    physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+                    physics: const BouncingScrollPhysics(
+                        parent: AlwaysScrollableScrollPhysics()),
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     itemCount: _categories.length,
                     separatorBuilder: (_, __) => const SizedBox(width: 8),
                     itemBuilder: (ctx, idx) {
                       final cat = _categories[idx];
-                      final isSelected = cat == _selectedCategory;
-                      return GestureDetector(
-                        onTap: () => setState(() => _selectedCategory = cat),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
+                      return Center(
+                        child: SmoothFilterChip(
+                          label: cat,
+                          isSelected: cat == _selectedCategory,
                           padding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: isSelected ? AppTheme.primary : AppTheme.bgCard,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: isSelected
-                                  ? AppTheme.primary
-                                  : AppTheme.borderColor,
-                            ),
-                            boxShadow: isSelected ? AppTheme.cardShadow : null,
-                          ),
-                          child: Center(
-                            child: Text(
-                              cat,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: isSelected
-                                    ? FontWeight.w800
-                                    : FontWeight.w500,
-                                color: isSelected
-                                    ? AppTheme.textMain
-                                    : AppTheme.textMuted,
-                              ),
-                            ),
-                          ),
+                          onTap: () => setState(() => _selectedCategory = cat),
                         ),
                       );
                     },
@@ -701,7 +679,8 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
     final activeCart = cartMgr.resolveActiveCart(user);
     final isCartOffline = activeCart == null || !activeCart.isOnline;
 
-    return GestureDetector(
+    return SmoothPressScale(
+      pressedScale: 0.965,
       onTap: () {
         if (isCartOffline) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -1028,8 +1007,8 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
             Expanded(
               child: MouseRegion(
                 cursor: SystemMouseCursors.click,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
+                child: SmoothPressScale(
+                  pressedScale: 0.96,
                   onTap: () => _showCartDetailsModal(context, cartId),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 2),
@@ -1050,18 +1029,30 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
                               Positioned(
                                 top: -6,
                                 right: -6,
-                                child: Container(
-                                  padding: const EdgeInsets.all(4),
-                                  decoration: const BoxDecoration(
-                                    color: AppTheme.textMain,
-                                    shape: BoxShape.circle,
+                                child: AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 220),
+                                  transitionBuilder: (child, anim) =>
+                                      ScaleTransition(
+                                    scale: CurvedAnimation(
+                                      parent: anim,
+                                      curve: Curves.easeOutBack,
+                                    ),
+                                    child: child,
                                   ),
-                                  child: Text(
-                                    '$_cartItemCount',
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w800,
-                                      color: Colors.white,
+                                  child: Container(
+                                    key: ValueKey<int>(_cartItemCount),
+                                    padding: const EdgeInsets.all(4),
+                                    decoration: const BoxDecoration(
+                                      color: AppTheme.textMain,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Text(
+                                      '$_cartItemCount',
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w800,
+                                        color: Colors.white,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -1097,15 +1088,34 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
                                       size: 14, color: AppTheme.primary),
                                 ],
                               ),
-                              Text(
-                                Formatters.currency(_cartTotal),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.outfit(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppTheme.textMain,
-                                  letterSpacing: -0.4,
+                              AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 200),
+                                switchInCurve: Curves.easeOutCubic,
+                                transitionBuilder: (child, anim) =>
+                                    FadeTransition(
+                                  opacity: anim,
+                                  child: SlideTransition(
+                                    position: Tween<Offset>(
+                                      begin: const Offset(0, 0.2),
+                                      end: Offset.zero,
+                                    ).animate(anim),
+                                    child: child,
+                                  ),
+                                ),
+                                child: Align(
+                                  key: ValueKey<int>(_cartTotal),
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    Formatters.currency(_cartTotal),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.outfit(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppTheme.textMain,
+                                      letterSpacing: -0.4,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ],

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_logo.dart';
+import '../../../core/widgets/smooth_controls.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -282,22 +283,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _buildRoleSelectorItem(
-                                  label: 'Penjual',
-                                  value: 'seller',
-                                  icon: Icons.storefront_outlined,
-                                ),
+                          SmoothSegmentedControl<String>(
+                            height: 44,
+                            borderRadius: 12,
+                            fontSize: 13,
+                            backgroundColor: AppTheme.bgInput,
+                            selectedValue: _selectedRole,
+                            onChanged: (val) =>
+                                setState(() => _selectedRole = val),
+                            options: const [
+                              SmoothSegmentOption(
+                                value: 'seller',
+                                label: 'Penjual',
+                                icon: Icons.storefront_outlined,
                               ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: _buildRoleSelectorItem(
-                                  label: 'Admin',
-                                  value: 'admin',
-                                  icon: Icons.shield_outlined,
-                                ),
+                              SmoothSegmentOption(
+                                value: 'admin',
+                                label: 'Admin',
+                                icon: Icons.shield_outlined,
                               ),
                             ],
                           ),
@@ -468,39 +471,61 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             },
                           ),
 
-                          // Field Tambahan Khusus Role Admin: Kode Admin
-                          if (_selectedRole == 'admin') ...[
-                            const SizedBox(height: 14),
-                            const Text(
-                              'Kode Admin',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: AppTheme.textMuted,
-                              ),
+                          // Field Tambahan Khusus Role Admin: Kode Admin (transisi tinggi halus)
+                          AnimatedSize(
+                            duration: const Duration(milliseconds: 240),
+                            curve: Curves.easeOutCubic,
+                            alignment: Alignment.topCenter,
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 200),
+                              child: _selectedRole == 'admin'
+                                  ? Column(
+                                      key: const ValueKey('admin-code-field'),
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        const SizedBox(height: 14),
+                                        const Text(
+                                          'Kode Admin',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppTheme.textMuted,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        TextFormField(
+                                          controller: _adminCodeCtrl,
+                                          textInputAction: TextInputAction.done,
+                                          onFieldSubmitted: (_) =>
+                                              _handleRegister(),
+                                          style: const TextStyle(
+                                              fontSize: 14,
+                                              color: AppTheme.textMain),
+                                          decoration: const InputDecoration(
+                                            hintText: 'Masukkan kode Admin',
+                                            prefixIcon: Icon(
+                                                Icons.vpn_key_outlined,
+                                                size: 18,
+                                                color: AppTheme.textDim),
+                                          ),
+                                          validator: (val) {
+                                            if (_selectedRole == 'admin') {
+                                              if (val == null ||
+                                                  val.trim().isEmpty) {
+                                                return 'Kode Admin wajib diisi';
+                                              }
+                                            }
+                                            return null;
+                                          },
+                                        ),
+                                      ],
+                                    )
+                                  : const SizedBox.shrink(
+                                      key: ValueKey('no-admin-code'),
+                                    ),
                             ),
-                            const SizedBox(height: 6),
-                            TextFormField(
-                              controller: _adminCodeCtrl,
-                              textInputAction: TextInputAction.done,
-                              onFieldSubmitted: (_) => _handleRegister(),
-                              style: const TextStyle(
-                                  fontSize: 14, color: AppTheme.textMain),
-                              decoration: const InputDecoration(
-                                hintText: 'Masukkan kode Admin',
-                                prefixIcon: Icon(Icons.vpn_key_outlined,
-                                    size: 18, color: AppTheme.textDim),
-                              ),
-                              validator: (val) {
-                                if (_selectedRole == 'admin') {
-                                  if (val == null || val.trim().isEmpty) {
-                                    return 'Kode Admin wajib diisi';
-                                  }
-                                }
-                                return null;
-                              },
-                            ),
-                          ],
+                          ),
 
                           const SizedBox(height: 24),
 
@@ -599,62 +624,4 @@ class _RegisterScreenState extends State<RegisterScreen> {
 ),
 );
 }
-
-  Widget _buildRoleSelectorItem({
-    required String label,
-    required String value,
-    required IconData icon,
-  }) {
-    final isSelected = _selectedRole == value;
-
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _selectedRole = value;
-        });
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-        decoration: BoxDecoration(
-          color: isSelected ? AppTheme.primary : AppTheme.bgInput,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected
-                ? AppTheme.yellowDark
-                : AppTheme.borderColor,
-            width: 1.2,
-          ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: AppTheme.primary.withValues(alpha: 0.35),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-              : null,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 18,
-              color: isSelected ? AppTheme.textMain : AppTheme.textDim,
-            ),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,
-                color: isSelected ? AppTheme.textMain : AppTheme.textMuted,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

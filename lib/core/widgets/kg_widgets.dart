@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../core/theme/app_theme.dart';
 export 'coffee_cup_logo.dart';
 export 'app_logo.dart';
+export 'smooth_controls.dart';
 
 class KGCard extends StatelessWidget {
   final Widget child;
@@ -28,29 +30,96 @@ class KGCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = borderRadius ?? BorderRadius.circular(16);
+    final resolvedPadding = padding ?? const EdgeInsets.all(16);
 
-    Widget content = Container(
-      decoration: BoxDecoration(
-        color: color ?? AppTheme.bgCard,
-        borderRadius: radius,
-        border: border ?? Border.all(color: AppTheme.borderColor),
-        boxShadow: AppTheme.cardShadow,
-      ),
-      child: Padding(
-        padding: padding ?? const EdgeInsets.all(16),
-        child: child,
-      ),
+    final decoration = BoxDecoration(
+      color: gradient == null ? (color ?? AppTheme.bgCard) : null,
+      gradient: gradient,
+      borderRadius: radius,
+      border: border ?? Border.all(color: AppTheme.borderColor),
+      boxShadow: AppTheme.cardShadow,
     );
 
-    if (onTap != null) {
-      content = InkWell(
-        onTap: onTap,
-        borderRadius: radius,
-        child: content,
+    if (onTap == null) {
+      return Container(
+        decoration: decoration,
+        padding: resolvedPadding,
+        child: child,
       );
     }
 
-    return content;
+    return _InteractiveKGCard(
+      onTap: onTap!,
+      radius: radius,
+      decoration: decoration,
+      padding: resolvedPadding,
+      child: child,
+    );
+  }
+}
+
+class _InteractiveKGCard extends StatefulWidget {
+  final VoidCallback onTap;
+  final BorderRadius radius;
+  final BoxDecoration decoration;
+  final EdgeInsetsGeometry padding;
+  final Widget child;
+
+  const _InteractiveKGCard({
+    required this.onTap,
+    required this.radius,
+    required this.decoration,
+    required this.padding,
+    required this.child,
+  });
+
+  @override
+  State<_InteractiveKGCard> createState() => _InteractiveKGCardState();
+}
+
+class _InteractiveKGCardState extends State<_InteractiveKGCard> {
+  bool _isPressed = false;
+
+  void _setPressed(bool v) {
+    if (_isPressed != v) setState(() => _isPressed = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedScale(
+      scale: _isPressed ? 0.985 : 1.0,
+      duration: const Duration(milliseconds: 110),
+      curve: Curves.easeOut,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: widget.radius,
+          boxShadow: widget.decoration.boxShadow,
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: widget.radius,
+          child: Ink(
+            decoration: widget.decoration.copyWith(boxShadow: const []),
+            child: InkWell(
+              onTapDown: (_) => _setPressed(true),
+              onTapCancel: () => _setPressed(false),
+              onTap: () {
+                _setPressed(false);
+                HapticFeedback.lightImpact();
+                widget.onTap();
+              },
+              borderRadius: widget.radius,
+              splashColor: AppTheme.primary.withValues(alpha: 0.22),
+              highlightColor: AppTheme.primary.withValues(alpha: 0.10),
+              child: Padding(
+                padding: widget.padding,
+                child: widget.child,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -87,48 +156,121 @@ class KGPrimaryButton extends StatelessWidget {
         ? (textColor ?? AppTheme.textMain)
         : AppTheme.textDim;
 
-    return SizedBox(
-      width: width ?? double.infinity,
+    return _InteractivePrimaryButton(
+      width: width,
       height: height,
-      child: ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: bg,
-          foregroundColor: fg,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-        ),
-        onPressed: isLoading ? null : onPressed,
-        child: isLoading
-            ? const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppTheme.textMain,
-                ),
-              )
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (icon != null) ...[
-                    Icon(icon, size: 18, color: fg),
-                    const SizedBox(width: 8),
-                  ],
-                  Text(
-                    text,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: fg,
-                      letterSpacing: 0.1,
-                    ),
-                  ),
-                ],
+      bg: bg,
+      fg: fg,
+      isEnabled: isEnabled,
+      isLoading: isLoading,
+      text: text,
+      icon: icon,
+      onPressed: onPressed,
+    );
+  }
+}
+
+class _InteractivePrimaryButton extends StatefulWidget {
+  final double? width;
+  final double height;
+  final Color bg;
+  final Color fg;
+  final bool isEnabled;
+  final bool isLoading;
+  final String text;
+  final IconData? icon;
+  final VoidCallback? onPressed;
+
+  const _InteractivePrimaryButton({
+    required this.width,
+    required this.height,
+    required this.bg,
+    required this.fg,
+    required this.isEnabled,
+    required this.isLoading,
+    required this.text,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  @override
+  State<_InteractivePrimaryButton> createState() =>
+      _InteractivePrimaryButtonState();
+}
+
+class _InteractivePrimaryButtonState extends State<_InteractivePrimaryButton> {
+  bool _isPressed = false;
+
+  void _setPressed(bool v) {
+    if (_isPressed != v) setState(() => _isPressed = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedScale(
+      scale: (widget.isEnabled && _isPressed) ? 0.97 : 1.0,
+      duration: const Duration(milliseconds: 110),
+      curve: Curves.easeOut,
+      child: Listener(
+        onPointerDown: widget.isEnabled ? (_) => _setPressed(true) : null,
+        onPointerUp: (_) => _setPressed(false),
+        onPointerCancel: (_) => _setPressed(false),
+        child: SizedBox(
+          width: widget.width ?? double.infinity,
+          height: widget.height,
+          child: ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: widget.bg,
+              foregroundColor: widget.fg,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
               ),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+            ),
+            onPressed: widget.isLoading || widget.onPressed == null
+                ? null
+                : () {
+                    HapticFeedback.lightImpact();
+                    widget.onPressed?.call();
+                  },
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              child: widget.isLoading
+                  ? const SizedBox(
+                      key: ValueKey('loading'),
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppTheme.textMain,
+                      ),
+                    )
+                  : Row(
+                      key: ValueKey('label-${widget.text}'),
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (widget.icon != null) ...[
+                          Icon(widget.icon, size: 18, color: widget.fg),
+                          const SizedBox(width: 8),
+                        ],
+                        Text(
+                          widget.text,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: widget.fg,
+                            letterSpacing: 0.1,
+                          ),
+                        ),
+                      ],
+                    ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -286,14 +428,30 @@ class KGStatCard extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(
-                    value,
-                    maxLines: 1,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: AppTheme.textMain,
-                      letterSpacing: -0.4,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 220),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    transitionBuilder: (child, animation) => FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0, 0.18),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: child,
+                      ),
+                    ),
+                    child: Text(
+                      value,
+                      key: ValueKey<String>(value),
+                      maxLines: 1,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: AppTheme.textMain,
+                        letterSpacing: -0.4,
+                      ),
                     ),
                   ),
                 ),

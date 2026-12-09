@@ -76,50 +76,22 @@ class _SalesReportTabState extends State<SalesReportTab> {
             ),
           ),
 
-          // Period Selector Toggle (Solid, Non-transparent)
+          // Period Selector Toggle (Sliding Pill)
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
-              child: Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: AppTheme.bgCard,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppTheme.borderColor),
-                ),
-                child: Row(
-                  children: ['Hari Ini', '7 Hari', 'Bulan Ini', 'Semua'].map((period) {
-                    final isSelected = _selectedPeriod == period;
-                    return Expanded(
-                      child: GestureDetector(
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          setState(() => _selectedPeriod = period);
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          decoration: BoxDecoration(
-                            gradient: isSelected ? AppTheme.yellowButtonGradient : null,
-                            color: isSelected ? null : Colors.transparent,
-                            borderRadius: BorderRadius.circular(8),
-                            border: isSelected
-                                ? Border.all(color: AppTheme.primary)
-                                : null,
-                          ),
-                          child: Text(
-                            period,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                              color: isSelected ? AppTheme.textMain : AppTheme.textMuted,
-                            ),
-                          ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
+              child: SmoothSegmentedControl<String>(
+                height: 36,
+                borderRadius: 12,
+                fontSize: 12,
+                selectedValue: _selectedPeriod,
+                onChanged: (period) => setState(() => _selectedPeriod = period),
+                options: const [
+                  SmoothSegmentOption(value: 'Hari Ini', label: 'Hari Ini'),
+                  SmoothSegmentOption(value: '7 Hari', label: '7 Hari'),
+                  SmoothSegmentOption(value: 'Bulan Ini', label: 'Bulan Ini'),
+                  SmoothSegmentOption(value: 'Semua', label: 'Semua'),
+                ],
               ),
             ),
           ),

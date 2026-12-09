@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../core/models/user_model.dart';
 import '../../../core/models/menu_item_model.dart';
@@ -51,6 +52,8 @@ class _SellersManagementTabState extends State<SellersManagementTab>
             ),
             child: TabBar(
               controller: _tabCtrl,
+              onTap: (_) => HapticFeedback.selectionClick(),
+              splashBorderRadius: BorderRadius.circular(8),
               indicator: BoxDecoration(
                 gradient: AppTheme.yellowButtonGradient,
                 borderRadius: BorderRadius.circular(8),
@@ -78,6 +81,7 @@ class _SellersManagementTabState extends State<SellersManagementTab>
           Expanded(
             child: TabBarView(
               controller: _tabCtrl,
+              physics: const BouncingScrollPhysics(),
               children: [
                 _buildSellersView(context, sellerProvider, cartProvider),
                 _buildCartsView(context, cartProvider, sellerProvider),
@@ -105,7 +109,7 @@ class _SellersManagementTabState extends State<SellersManagementTab>
             child: KGSectionHeader(
               title: 'Kelola Penjual & Barista',
               subtitle: '${sellers.length} barista terdaftar dalam jaringan',
-              trailing: GestureDetector(
+              trailing: SmoothPressScale(
                 onTap: () => _showSellerDialog(context),
                 child: Container(
                   padding:
@@ -428,7 +432,7 @@ class _SellersManagementTabState extends State<SellersManagementTab>
             child: KGSectionHeader(
               title: 'Kelola Gerobak Jualan',
               subtitle: '${carts.length} unit gerobak terdaftar dalam armada',
-              trailing: GestureDetector(
+              trailing: SmoothPressScale(
                 onTap: () => _showCartDialog(context),
                 child: Container(
                   padding:

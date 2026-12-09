@@ -225,6 +225,7 @@ class AppTheme {
   static ThemeData get lightTheme => ThemeData(
         useMaterial3: true,
         brightness: Brightness.light,
+        splashFactory: InkRipple.splashFactory,
         scaffoldBackgroundColor: bgMain,
         colorScheme: const ColorScheme.light(
           primary: primary,
@@ -470,6 +471,9 @@ class AppTheme {
           builders: {
             TargetPlatform.android: CupertinoPageTransitionsBuilder(),
             TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+            TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+            TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
+            TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
           },
         ),
       );

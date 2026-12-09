@@ -1,11 +1,11 @@
 import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/models/transaction_model.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/smooth_controls.dart';
 
 class ChartBucket {
   final String label;
@@ -342,25 +342,31 @@ class _SalesReportChartsCardState extends State<SalesReportChartsCard> {
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.all(3),
-                decoration: BoxDecoration(
-                  color: AppTheme.bgCardElevated,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppTheme.borderColor),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _buildModeChip(
-                      index: 0,
-                      icon: Icons.show_chart_rounded,
+              SizedBox(
+                width: 176,
+                child: SmoothSegmentedControl<int>(
+                  height: 30,
+                  borderRadius: 10,
+                  padding: const EdgeInsets.all(3),
+                  fontSize: 11,
+                  backgroundColor: AppTheme.bgCardElevated,
+                  selectedValue: _chartMode,
+                  onChanged: (index) {
+                    setState(() {
+                      _chartMode = index;
+                      _touchedPieIndex = -1;
+                    });
+                  },
+                  options: const [
+                    SmoothSegmentOption(
+                      value: 0,
                       label: 'Tren',
+                      icon: Icons.show_chart_rounded,
                     ),
-                    _buildModeChip(
-                      index: 1,
-                      icon: Icons.donut_large_rounded,
+                    SmoothSegmentOption(
+                      value: 1,
                       label: 'Komposisi',
+                      icon: Icons.donut_large_rounded,
                     ),
                   ],
                 ),
@@ -381,54 +387,6 @@ class _SalesReportChartsCardState extends State<SalesReportChartsCard> {
                   : _buildCompositionChart(cartBreakdown),
             ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildModeChip({
-    required int index,
-    required IconData icon,
-    required String label,
-  }) {
-    final isSelected = _chartMode == index;
-    return GestureDetector(
-      onTap: () {
-        if (_chartMode != index) {
-          HapticFeedback.selectionClick();
-          setState(() {
-            _chartMode = index;
-            _touchedPieIndex = -1;
-          });
-        }
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          gradient: isSelected ? AppTheme.yellowButtonGradient : null,
-          color: isSelected ? null : Colors.transparent,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              size: 14,
-              color: isSelected ? AppTheme.textMain : AppTheme.textMuted,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                color: isSelected ? AppTheme.textMain : AppTheme.textMuted,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

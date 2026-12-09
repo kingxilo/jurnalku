@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../core/providers/auth_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_logo.dart';
+import '../../../core/widgets/smooth_controls.dart';
 import '../../admin/screens/admin_shell.dart';
 import '../../penjual/screens/penjual_shell.dart';
 import 'register_screen.dart';
@@ -250,31 +251,26 @@ class _LoginScreenState extends State<LoginScreen>
 
                             const SizedBox(height: 28),
 
-                            // ── 2 Role Tab Switcher: Admin / Penjual ──
-                            Container(
-                              padding: const EdgeInsets.all(4),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: AppTheme.borderColor),
-                                boxShadow: AppTheme.cardShadow,
-                              ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: _buildRoleTab(
-                                      label: 'Admin',
-                                      value: 'admin',
-                                    ),
-                                  ),
-                                  Expanded(
-                                    child: _buildRoleTab(
-                                      label: 'Penjual',
-                                      value: 'penjual',
-                                    ),
-                                  ),
-                                ],
-                              ),
+                            // ── 2 Role Tab Switcher: Admin / Penjual (Sliding Pill) ──
+                            SmoothSegmentedControl<String>(
+                              height: 42,
+                              borderRadius: 14,
+                              fontSize: 13,
+                              backgroundColor: Colors.white,
+                              containerShadow: AppTheme.cardShadow,
+                              selectedValue: _selectedRole,
+                              onChanged: (val) =>
+                                  setState(() => _selectedRole = val),
+                              options: const [
+                                SmoothSegmentOption(
+                                  value: 'admin',
+                                  label: 'Admin',
+                                ),
+                                SmoothSegmentOption(
+                                  value: 'penjual',
+                                  label: 'Penjual',
+                                ),
+                              ],
                             ),
 
                             const SizedBox(height: 18),
@@ -473,51 +469,6 @@ class _LoginScreenState extends State<LoginScreen>
                 ),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildRoleTab({
-    required String label,
-    required String value,
-  }) {
-    final isSelected = _selectedRole == value;
-
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _selectedRole = value;
-        });
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(
-          color: isSelected ? AppTheme.primary : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
-          border: isSelected
-              ? Border.all(color: AppTheme.yellowDark, width: 1.2)
-              : null,
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: AppTheme.primary.withValues(alpha: 0.35),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-              : null,
-        ),
-        child: Center(
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-              color: isSelected ? AppTheme.textMain : AppTheme.textMuted,
-            ),
           ),
         ),
       ),

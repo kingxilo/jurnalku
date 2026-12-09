@@ -171,7 +171,7 @@ class _PenjualMenuTabState extends State<PenjualMenuTab> {
                 ),
                 const SizedBox(height: 12),
 
-                // Category chips (Brewly Style)
+                // Category chips (Smooth Interactive Chips)
                 SizedBox(
                   height: 36,
                   child: ListView.separated(
@@ -182,49 +182,14 @@ class _PenjualMenuTabState extends State<PenjualMenuTab> {
                     separatorBuilder: (_, __) => const SizedBox(width: 8),
                     itemBuilder: (ctx, idx) {
                       final cat = _categories[idx];
-                      final isSelected = cat == _selectedCategory;
-                      return GestureDetector(
-                        onTap: () => setState(() => _selectedCategory = cat),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
+                      return Center(
+                        child: SmoothFilterChip(
+                          label: cat,
+                          isSelected: cat == _selectedCategory,
+                          fontSize: 11,
                           padding: const EdgeInsets.symmetric(
                               horizontal: 14, vertical: 7),
-                          decoration: BoxDecoration(
-                            gradient: isSelected
-                                ? AppTheme.yellowButtonGradient
-                                : null,
-                            color: isSelected ? null : AppTheme.bgCard,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: isSelected
-                                  ? AppTheme.primary
-                                  : AppTheme.borderColor,
-                            ),
-                            boxShadow: isSelected
-                                ? [
-                                    BoxShadow(
-                                      color: AppTheme.primary
-                                          .withValues(alpha: 0.25),
-                                      blurRadius: 6,
-                                      offset: const Offset(0, 2),
-                                    )
-                                  ]
-                                : null,
-                          ),
-                          child: Center(
-                            child: Text(
-                              cat,
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: isSelected
-                                    ? FontWeight.w800
-                                    : FontWeight.w500,
-                                color: isSelected
-                                    ? AppTheme.textMain
-                                    : AppTheme.textMuted,
-                              ),
-                            ),
-                          ),
+                          onTap: () => setState(() => _selectedCategory = cat),
                         ),
                       );
                     },

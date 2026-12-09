@@ -124,53 +124,24 @@ class _MenuManagementTabState extends State<MenuManagementTab> {
             ),
           ),
 
-          // Category Filter
+          // Category Filter (Smooth Chips)
           SliverToBoxAdapter(
             child: SizedBox(
               height: 42,
-              child: ListView.builder(
+              child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+                physics: const BouncingScrollPhysics(
+                    parent: AlwaysScrollableScrollPhysics()),
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 itemCount: _categories.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
                 itemBuilder: (ctx, i) {
                   final cat = _categories[i];
-                  final isSelected = cat == _selectedCategory;
-                  return GestureDetector(
-                    onTap: () => setState(() => _selectedCategory = cat),
-                    child: Container(
-                      margin: const EdgeInsets.only(right: 8),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 8),
-                      decoration: BoxDecoration(
-                        gradient: isSelected ? AppTheme.yellowButtonGradient : null,
-                        color: isSelected ? null : AppTheme.bgCard,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: isSelected
-                              ? AppTheme.primary
-                              : AppTheme.borderColor,
-                        ),
-                        boxShadow: isSelected
-                            ? [
-                                BoxShadow(
-                                  color: AppTheme.primary.withValues(alpha: 0.25),
-                                  blurRadius: 6,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ]
-                            : null,
-                      ),
-                      child: Text(
-                        cat,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                          color: isSelected
-                              ? AppTheme.textMain
-                              : AppTheme.textMuted,
-                        ),
-                      ),
+                  return Center(
+                    child: SmoothFilterChip(
+                      label: cat,
+                      isSelected: cat == _selectedCategory,
+                      onTap: () => setState(() => _selectedCategory = cat),
                     ),
                   );
                 },
@@ -932,7 +903,7 @@ class _AddMenuFAB extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return SmoothPressScale(
       onTap: () => _showMenuFormSheet(context),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -976,7 +947,8 @@ class _IconAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return SmoothPressScale(
+      pressedScale: 0.90,
       onTap: onTap,
       child: Container(
         width: 32,

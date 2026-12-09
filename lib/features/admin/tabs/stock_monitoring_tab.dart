@@ -48,6 +48,8 @@ class _StockMonitoringTabState extends State<StockMonitoringTab>
             ),
             child: TabBar(
               controller: _tabCtrl,
+              onTap: (_) => HapticFeedback.selectionClick(),
+              splashBorderRadius: BorderRadius.circular(8),
               indicator: BoxDecoration(
                 gradient: AppTheme.yellowButtonGradient,
                 borderRadius: BorderRadius.circular(8),
@@ -75,6 +77,7 @@ class _StockMonitoringTabState extends State<StockMonitoringTab>
           Expanded(
             child: TabBarView(
               controller: _tabCtrl,
+              physics: const BouncingScrollPhysics(),
               children: const [
                 _WarehouseStockView(),
                 _DistributionView(),
