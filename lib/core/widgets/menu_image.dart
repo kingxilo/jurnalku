@@ -1,0 +1,93 @@
+import 'dart:convert';
+import 'dart:typed_data';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+
+/// Displays a product/menu image from either a network URL (http/https)
+/// or an inline Base64 Data URI (`data:image/...;base64,...`).
+class MenuImage extends StatelessWidget {
+  static final Map<String, Uint8List> _decodedCache = {};
+
+  final String imageUrl;
+  final double? width;
+  final double? height;
+  final BoxFit fit;
+  final Widget? placeholder;
+
+  const MenuImage({
+    super.key,
+    required this.imageUrl,
+    this.width,
+    this.height,
+    this.fit = BoxFit.cover,
+    this.placeholder,
+  });
+
+  Widget _buildFallback() {
+    if (placeholder != null) return placeholder!;
+    return Container(
+      width: width,
+      height: height,
+      color: AppTheme.bgCardElevated,
+      child: const Center(
+        child: Icon(
+          Icons.coffee_rounded,
+          color: AppTheme.textDim,
+          size: 28,
+        ),
+      ),
+    );
+  }
+
+  Uint8List? _decodeDataUri(String uri) {
+    final cached = _decodedCache[uri];
+    if (cached != null) return cached;
+
+    try {
+      final commaIndex = uri.indexOf(',');
+      if (commaIndex == -1 || commaIndex + 1 >= uri.length) return null;
+      final base64Part = uri.substring(commaIndex + 1).trim();
+      final bytes = base64Decode(base64Part);
+      if (_decodedCache.length >= 100) {
+        _decodedCache.remove(_decodedCache.keys.first);
+      }
+      _decodedCache[uri] = bytes;
+      return bytes;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final trimmed = imageUrl.trim();
+    if (trimmed.isEmpty) {
+      return _buildFallback();
+    }
+
+    if (trimmed.startsWith('data:image')) {
+      final bytes = _decodeDataUri(trimmed);
+      if (bytes == null || bytes.isEmpty) {
+        return _buildFallback();
+      }
+      return Image.memory(
+        bytes,
+        width: width,
+        height: height,
+        fit: fit,
+        gaplessPlayback: true,
+        errorBuilder: (_, __, ___) => _buildFallback(),
+      );
+    }
+
+    return CachedNetworkImage(
+      imageUrl: trimmed,
+      width: width,
+      height: height,
+      fit: fit,
+      placeholder: (_, __) => _buildFallback(),
+      errorWidget: (_, __, ___) => _buildFallback(),
+    );
+  }
+}

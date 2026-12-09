@@ -1,0 +1,461 @@
+import 'package:flutter/material.dart';
+import '../../core/theme/app_theme.dart';
+export 'coffee_cup_logo.dart';
+export 'app_logo.dart';
+
+class KGCard extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry? padding;
+  final VoidCallback? onTap;
+  final Gradient? gradient;
+  final double? elevation;
+  final BorderRadius? borderRadius;
+  final Color? color;
+  final Border? border;
+
+  const KGCard({
+    super.key,
+    required this.child,
+    this.padding,
+    this.onTap,
+    this.gradient,
+    this.elevation,
+    this.borderRadius,
+    this.color,
+    this.border,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = borderRadius ?? BorderRadius.circular(16);
+
+    Widget content = Container(
+      decoration: BoxDecoration(
+        color: color ?? AppTheme.bgCard,
+        borderRadius: radius,
+        border: border ?? Border.all(color: AppTheme.borderColor),
+        boxShadow: AppTheme.cardShadow,
+      ),
+      child: Padding(
+        padding: padding ?? const EdgeInsets.all(16),
+        child: child,
+      ),
+    );
+
+    if (onTap != null) {
+      content = InkWell(
+        onTap: onTap,
+        borderRadius: radius,
+        child: content,
+      );
+    }
+
+    return content;
+  }
+}
+
+// ─── Clean Flat Primary Button ───────────────────────────────────────────────
+class KGPrimaryButton extends StatelessWidget {
+  final String text;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+  final bool isLoading;
+  final double? width;
+  final double height;
+  final Color? backgroundColor;
+  final Color? textColor;
+
+  const KGPrimaryButton({
+    super.key,
+    required this.text,
+    this.onPressed,
+    this.icon,
+    this.isLoading = false,
+    this.width,
+    this.height = 48,
+    this.backgroundColor,
+    this.textColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isEnabled = onPressed != null && !isLoading;
+    final bg = isEnabled
+        ? (backgroundColor ?? AppTheme.primary)
+        : AppTheme.borderColor;
+    final fg = isEnabled
+        ? (textColor ?? AppTheme.textMain)
+        : AppTheme.textDim;
+
+    return SizedBox(
+      width: width ?? double.infinity,
+      height: height,
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: bg,
+          foregroundColor: fg,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+        ),
+        onPressed: isLoading ? null : onPressed,
+        child: isLoading
+            ? const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppTheme.textMain,
+                ),
+              )
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 18, color: fg),
+                    const SizedBox(width: 8),
+                  ],
+                  Text(
+                    text,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: fg,
+                      letterSpacing: 0.1,
+                    ),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+// ─── Status Badge ─────────────────────────────────────────────────────────────
+class KGBadge extends StatelessWidget {
+  final String label;
+  final Color color;
+  final Color bgColor;
+  final IconData? icon;
+
+  const KGBadge({
+    super.key,
+    required this.label,
+    required this.color,
+    required this.bgColor,
+    this.icon,
+  });
+
+  factory KGBadge.success(String label, {IconData? icon}) => KGBadge(
+        label: label,
+        color: AppTheme.success,
+        bgColor: AppTheme.successBg,
+        icon: icon,
+      );
+
+  factory KGBadge.danger(String label, {IconData? icon}) => KGBadge(
+        label: label,
+        color: AppTheme.danger,
+        bgColor: AppTheme.dangerBg,
+        icon: icon,
+      );
+
+  factory KGBadge.warning(String label, {IconData? icon}) => KGBadge(
+        label: label,
+        color: AppTheme.warning,
+        bgColor: AppTheme.warningBg,
+        icon: icon,
+      );
+
+  factory KGBadge.info(String label, {IconData? icon}) => KGBadge(
+        label: label,
+        color: AppTheme.info,
+        bgColor: AppTheme.infoBg,
+        icon: icon,
+      );
+
+  factory KGBadge.primary(String label, {IconData? icon}) => KGBadge(
+        label: label,
+        color: AppTheme.textAccent,
+        bgColor: AppTheme.primaryContainer,
+        icon: icon,
+      );
+
+  factory KGBadge.category(String label, {IconData? icon}) => KGBadge(
+        label: label,
+        color: const Color(0xFF475569),
+        bgColor: const Color(0xFFF1F5F9),
+        icon: icon,
+      );
+
+  factory KGBadge.neutral(String label, {IconData? icon}) => KGBadge(
+        label: label,
+        color: const Color(0xFF475569),
+        bgColor: const Color(0xFFF1F5F9),
+        icon: icon,
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 11, color: color),
+            const SizedBox(width: 4),
+          ],
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─── Stat Card Widget ─────────────────────────────────────────────────────────
+class KGStatCard extends StatelessWidget {
+  final String label;
+  final String value;
+  final IconData? icon;
+  final Widget? customIcon;
+  final Color iconColor;
+  final Color iconBg;
+  final String? subtitle;
+
+  const KGStatCard({
+    super.key,
+    required this.label,
+    required this.value,
+    this.icon,
+    this.customIcon,
+    this.iconColor = const Color(0xFF8B5CF6),
+    this.iconBg = const Color(0xFFEDE9FE),
+    this.subtitle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return KGCard(
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: iconBg,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: customIcon ??
+                Icon(icon ?? Icons.analytics_outlined,
+                    color: iconColor, size: 20),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                    color: AppTheme.textMuted,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    value,
+                    maxLines: 1,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.textMain,
+                      letterSpacing: -0.4,
+                    ),
+                  ),
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 1),
+                  Text(
+                    subtitle!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 10,
+                      color: AppTheme.textDim,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─── Section Header ───────────────────────────────────────────────────────────
+class KGSectionHeader extends StatelessWidget {
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+
+  const KGSectionHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.textMain,
+                  letterSpacing: -0.2,
+                ),
+              ),
+              if (subtitle != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  subtitle!,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppTheme.textMuted,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (trailing != null) trailing!,
+      ],
+    );
+  }
+}
+
+// ─── Empty State ──────────────────────────────────────────────────────────────
+class KGEmptyState extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String? message;
+  final Widget? action;
+
+  const KGEmptyState({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.message,
+    this.action,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 36),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                color: AppTheme.bgCardElevated,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppTheme.borderColor),
+              ),
+              child: Icon(icon, color: AppTheme.textMuted, size: 26),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.textMain,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            if (message != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                message!,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppTheme.textMuted,
+                  height: 1.4,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+            if (action != null) ...[
+              const SizedBox(height: 18),
+              action!,
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ─── Loading Shimmer placeholder ─────────────────────────────────────────────
+class KGShimmerBox extends StatelessWidget {
+  final double width;
+  final double height;
+  final double borderRadius;
+
+  const KGShimmerBox({
+    super.key,
+    this.width = double.infinity,
+    this.height = 16,
+    this.borderRadius = 8,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: AppTheme.bgCardElevated,
+        borderRadius: BorderRadius.circular(borderRadius),
+      ),
+    );
+  }
+}
