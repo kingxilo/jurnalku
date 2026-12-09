@@ -114,53 +114,23 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
               ),
             ),
 
-            // ─── Period Selector (Hari Ini / Minggu Ini / Bulan Ini) ───
+            // ─── Period Selector (Hari Ini / Minggu Ini / Bulan Ini - Spring Pill) ───
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: AppTheme.bgCard,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppTheme.borderColor),
-                  ),
-                  child: Row(
-                    children: ['Hari Ini', 'Minggu Ini', 'Bulan Ini'].map((period) {
-                      final isSelected = _selectedPeriod == period;
-                      return Expanded(
-                        child: GestureDetector(
-                          onTap: () => setState(() => _selectedPeriod = period),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            decoration: BoxDecoration(
-                              gradient: isSelected ? AppTheme.yellowButtonGradient : null,
-                              color: isSelected ? null : Colors.transparent,
-                              borderRadius: BorderRadius.circular(8),
-                              boxShadow: isSelected
-                                  ? [
-                                      BoxShadow(
-                                        color: AppTheme.primary.withValues(alpha: 0.25),
-                                        blurRadius: 6,
-                                        offset: const Offset(0, 2),
-                                      ),
-                                    ]
-                                  : null,
-                            ),
-                            child: Text(
-                              period,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
-                                color: isSelected ? AppTheme.textMain : AppTheme.textMuted,
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
+                child: SmoothSegmentedControl<String>(
+                  height: 36,
+                  borderRadius: 12,
+                  fontSize: 12,
+                  selectedValue: _selectedPeriod,
+                  onChanged: (period) =>
+                      setState(() => _selectedPeriod = period),
+                  options: const [
+                    SmoothSegmentOption(value: 'Hari Ini', label: 'Hari Ini'),
+                    SmoothSegmentOption(
+                        value: 'Minggu Ini', label: 'Minggu Ini'),
+                    SmoothSegmentOption(value: 'Bulan Ini', label: 'Bulan Ini'),
+                  ],
                 ),
               ),
             ),
@@ -183,22 +153,48 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              'Total Omzet $periodLabel',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: AppTheme.textMuted,
-                                fontWeight: FontWeight.w500,
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 220),
+                              child: Align(
+                                key: ValueKey<String>(periodLabel),
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  'Total Omzet $periodLabel',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: AppTheme.textMuted,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
                               ),
                             ),
                             const SizedBox(height: 4),
-                            Text(
-                              Formatters.rupiah(omzet),
-                              style: GoogleFonts.outfit(
-                                fontSize: 24,
-                                fontWeight: FontWeight.w800,
-                                color: AppTheme.textMain,
-                                letterSpacing: -0.6,
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 240),
+                              switchInCurve: Curves.easeOutCubic,
+                              transitionBuilder: (child, anim) =>
+                                  FadeTransition(
+                                opacity: anim,
+                                child: SlideTransition(
+                                  position: Tween<Offset>(
+                                    begin: const Offset(0, 0.16),
+                                    end: Offset.zero,
+                                  ).animate(anim),
+                                  child: child,
+                                ),
+                              ),
+                              child: Align(
+                                key: ValueKey<String>('$periodLabel-$omzet'),
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  Formatters.rupiah(omzet),
+                                  style: GoogleFonts.outfit(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppTheme.textMain,
+                                    letterSpacing: -0.6,
+                                  ),
+                                ),
                               ),
                             ),
                             const SizedBox(height: 10),

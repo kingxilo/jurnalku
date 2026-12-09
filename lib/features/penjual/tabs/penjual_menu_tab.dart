@@ -171,63 +171,69 @@ class _PenjualMenuTabState extends State<PenjualMenuTab> {
                 ),
                 const SizedBox(height: 12),
 
-                // Category chips (Smooth Interactive Chips)
-                SizedBox(
-                  height: 36,
-                  child: ListView.separated(
-                    physics: const BouncingScrollPhysics(
-                        parent: AlwaysScrollableScrollPhysics()),
-                    scrollDirection: Axis.horizontal,
-                    itemCount: _categories.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 8),
-                    itemBuilder: (ctx, idx) {
-                      final cat = _categories[idx];
-                      return Center(
-                        child: SmoothFilterChip(
-                          label: cat,
-                          isSelected: cat == _selectedCategory,
-                          fontSize: 11,
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 7),
-                          onTap: () => setState(() => _selectedCategory = cat),
-                        ),
-                      );
-                    },
-                  ),
+                // Category chips (Morphing Spring Pill Bar)
+                SmoothCategoryBar(
+                  categories: _categories,
+                  selectedCategory: _selectedCategory,
+                  onSelected: (cat) => setState(() => _selectedCategory = cat),
+                  outerPadding: EdgeInsets.zero,
+                  height: 40,
+                  fontSize: 11,
+                  chipPadding:
+                      const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
                 ),
               ],
             ),
           ),
 
-          // Menu List
+          // Menu List (transisi lembut saat ganti kategori)
           Expanded(
-            child: items.isEmpty
-                ? const KGEmptyState(
-                    icon: Icons.coffee_outlined,
-                    title: 'Menu Tidak Ditemukan',
-                    message: 'Tidak ada item yang sesuai pencarian.',
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-                    itemCount: items.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
-                    itemBuilder: (ctx, idx) {
-                      final item = items[idx];
-                      final isAvailable =
-                          stockProvider.isMenuAvailable(cartId, item.id) &&
-                              item.available;
-                      final cartStock =
-                          stockProvider.getCartStock(cartId, item.id);
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 220),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, anim) => FadeTransition(
+                opacity: anim,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0, 0.025),
+                    end: Offset.zero,
+                  ).animate(anim),
+                  child: child,
+                ),
+              ),
+              child: items.isEmpty
+                  ? const KGEmptyState(
+                      key: ValueKey('menu-empty'),
+                      icon: Icons.coffee_outlined,
+                      title: 'Menu Tidak Ditemukan',
+                      message: 'Tidak ada item yang sesuai pencarian.',
+                    )
+                  : ListView.separated(
+                      key: ValueKey('menu-list-$_selectedCategory'),
+                      physics: const BouncingScrollPhysics(
+                          parent: AlwaysScrollableScrollPhysics()),
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                      itemCount: items.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 10),
+                      itemBuilder: (ctx, idx) {
+                        final item = items[idx];
+                        final isAvailable =
+                            stockProvider.isMenuAvailable(cartId, item.id) &&
+                                item.available;
+                        final cartStock =
+                            stockProvider.getCartStock(cartId, item.id);
 
-                      return _buildMenuRowCard(
-                        context,
-                        item,
-                        cartId: cartId,
-                        isAvailable: isAvailable,
-                        cartStock: cartStock,
-                      );
-                    },
-                  ),
+                        return _buildMenuRowCard(
+                          context,
+                          item,
+                          cartId: cartId,
+                          isAvailable: isAvailable,
+                          cartStock: cartStock,
+                        );
+                      },
+                    ),
+            ),
           ),
         ],
       ),

@@ -126,44 +126,61 @@ class _PenjualHistoryTabState extends State<PenjualHistoryTab> {
                 ),
                 const SizedBox(height: 14),
 
-                // Filter Buttons (Smooth Interactive Chips)
-                Row(
-                  children: ['Semua', 'QRIS', 'Tunai'].map((method) {
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: SmoothFilterChip(
-                        label: method,
-                        isSelected: _selectedPaymentMethod == method,
-                        fontSize: 11,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 7),
-                        onTap: () =>
-                            setState(() => _selectedPaymentMethod = method),
-                      ),
-                    );
-                  }).toList(),
+                // Filter Buttons (Morphing Spring Pill Bar)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: SmoothCategoryBar(
+                    categories: const ['Semua', 'QRIS', 'Tunai'],
+                    selectedCategory: _selectedPaymentMethod,
+                    onSelected: (method) =>
+                        setState(() => _selectedPaymentMethod = method),
+                    outerPadding: EdgeInsets.zero,
+                    height: 40,
+                    fontSize: 11,
+                    chipPadding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 6),
+                  ),
                 ),
               ],
             ),
           ),
 
-          // Transactions List
+          // Transactions List (transisi lembut saat ganti metode bayar)
           Expanded(
-            child: txList.isEmpty
-                ? const KGEmptyState(
-                    icon: Icons.receipt_long_outlined,
-                    title: 'Belum Ada Transaksi',
-                    message: 'Transaksi kasir hari ini akan muncul di sini.',
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-                    itemCount: txList.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
-                    itemBuilder: (ctx, idx) {
-                      final tx = txList[idx];
-                      return _buildTransactionCard(context, tx);
-                    },
-                  ),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 220),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, anim) => FadeTransition(
+                opacity: anim,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0, 0.025),
+                    end: Offset.zero,
+                  ).animate(anim),
+                  child: child,
+                ),
+              ),
+              child: txList.isEmpty
+                  ? const KGEmptyState(
+                      key: ValueKey('hist-empty'),
+                      icon: Icons.receipt_long_outlined,
+                      title: 'Belum Ada Transaksi',
+                      message: 'Transaksi kasir hari ini akan muncul di sini.',
+                    )
+                  : ListView.separated(
+                      key: ValueKey('hist-list-$_selectedPaymentMethod'),
+                      physics: const BouncingScrollPhysics(
+                          parent: AlwaysScrollableScrollPhysics()),
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                      itemCount: txList.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 10),
+                      itemBuilder: (ctx, idx) {
+                        final tx = txList[idx];
+                        return _buildTransactionCard(context, tx);
+                      },
+                    ),
+            ),
           ),
         ],
       ),
@@ -171,11 +188,10 @@ class _PenjualHistoryTabState extends State<PenjualHistoryTab> {
   }
 
   Widget _buildTransactionCard(BuildContext context, TransactionModel tx) {
-    return GestureDetector(
+    return KGCard(
       onTap: () => _showDetailReceiptModal(context, tx),
-      child: KGCard(
-        padding: const EdgeInsets.all(14),
-        child: Row(
+      padding: const EdgeInsets.all(14),
+      child: Row(
           children: [
             Container(
               width: 44,
@@ -256,8 +272,7 @@ class _PenjualHistoryTabState extends State<PenjualHistoryTab> {
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 
   void _showDetailReceiptModal(BuildContext context, TransactionModel tx) {

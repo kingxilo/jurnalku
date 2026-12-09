@@ -146,5 +146,83 @@ void main() {
       await tester.pumpAndSettle();
       expect(buttonTapped, isTrue);
     });
+
+    testWidgets(
+        'SmoothCategoryBar glides and morphs across variable-width categories',
+        (tester) async {
+      String selected = 'Semua';
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) {
+                return Center(
+                  child: SmoothCategoryBar(
+                    categories: const [
+                      'Semua',
+                      'Espresso Based',
+                      'Non-Coffee',
+                      'Snack',
+                    ],
+                    selectedCategory: selected,
+                    onSelected: (cat) => setState(() => selected = cat),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+      expect(selected, 'Semua');
+
+      // Tap wide category then short category rapidly to test spring interruption
+      await tester.tap(find.text('Espresso Based'));
+      await tester.pump(const Duration(milliseconds: 80));
+      expect(selected, 'Espresso Based');
+
+      await tester.tap(find.text('Snack'));
+      await tester.pumpAndSettle();
+      expect(selected, 'Snack');
+    });
+
+    testWidgets(
+        'SmoothSegmentedControl handles rapid mid-flight spring interruption',
+        (tester) async {
+      String selected = 'Hari Ini';
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) {
+                return Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: SmoothSegmentedControl<String>(
+                    selectedValue: selected,
+                    onChanged: (v) => setState(() => selected = v),
+                    options: const [
+                      SmoothSegmentOption(value: 'Hari Ini', label: 'Hari Ini'),
+                      SmoothSegmentOption(value: '7 Hari', label: '7 Hari'),
+                      SmoothSegmentOption(value: 'Bulan Ini', label: 'Bulan Ini'),
+                      SmoothSegmentOption(value: 'Semua', label: 'Semua'),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Semua'));
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.tap(find.text('7 Hari'));
+      await tester.pumpAndSettle();
+      expect(selected, '7 Hari');
+    });
   });
 }

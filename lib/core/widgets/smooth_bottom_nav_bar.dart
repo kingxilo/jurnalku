@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_theme.dart';
+import 'smooth_controls.dart';
 
 class SmoothNavItem {
   final IconData icon;
@@ -14,9 +16,9 @@ class SmoothNavItem {
   });
 }
 
-/// Bottom Navigation Bar dengan indikator pil kuning yang meluncur mulus,
-/// respons tekan (scale micro-interaction), animasi ikon, dan haptic feedback.
-class SmoothBottomNavBar extends StatelessWidget {
+/// Bottom Navigation Bar dengan indikator pil kuning berbasis SpringSimulation
+/// (meluncur elastis + subtle liquid stretch), respons tekan, animasi ikon, dan haptic.
+class SmoothBottomNavBar extends StatefulWidget {
   final List<SmoothNavItem> items;
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;
@@ -29,8 +31,53 @@ class SmoothBottomNavBar extends StatelessWidget {
   });
 
   @override
+  State<SmoothBottomNavBar> createState() => _SmoothBottomNavBarState();
+}
+
+class _SmoothBottomNavBarState extends State<SmoothBottomNavBar>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _posCtrl;
+
+  int get _safeIndex =>
+      widget.items.isEmpty ? 0 : widget.selectedIndex.clamp(0, widget.items.length - 1);
+
+  @override
+  void initState() {
+    super.initState();
+    _posCtrl = AnimationController.unbounded(
+      vsync: this,
+      value: _safeIndex.toDouble(),
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant SmoothBottomNavBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.items.isEmpty) return;
+    final target = _safeIndex.toDouble();
+    if (oldWidget.selectedIndex != widget.selectedIndex ||
+        (target - _posCtrl.value).abs() > 0.001) {
+      _posCtrl.animateWith(
+        SpringSimulation(
+          kSmoothSpring,
+          _posCtrl.value,
+          target,
+          _posCtrl.velocity,
+          tolerance: const Tolerance(distance: 0.001, velocity: 0.001),
+        ),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _posCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final safeIndex = selectedIndex.clamp(0, items.length - 1);
+    final safeIndex = _safeIndex;
 
     return Container(
       decoration: BoxDecoration(
@@ -52,21 +99,37 @@ class SmoothBottomNavBar extends StatelessWidget {
             height: 58,
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final itemWidth = constraints.maxWidth / items.length;
+                final itemWidth = constraints.maxWidth / widget.items.length;
                 const horizontalInset = 3.0;
-                final pillWidth =
+                final basePillWidth =
                     (itemWidth - (horizontalInset * 2)).clamp(24.0, 180.0);
 
                 return Stack(
                   children: [
-                    // Sliding yellow pill indicator
-                    AnimatedPositioned(
-                      duration: const Duration(milliseconds: 280),
-                      curve: Curves.easeOutCubic,
-                      left: (safeIndex * itemWidth) + horizontalInset,
-                      top: 1,
-                      bottom: 1,
-                      width: pillWidth,
+                    // Spring-driven sliding yellow pill indicator with liquid stretch
+                    AnimatedBuilder(
+                      animation: _posCtrl,
+                      builder: (context, child) {
+                        final pos = _posCtrl.value;
+                        final stretch =
+                            (_posCtrl.velocity.abs() * 0.014).clamp(0.0, 0.10);
+                        final pillWidth = (basePillWidth * (1.0 + stretch))
+                            .clamp(basePillWidth, constraints.maxWidth);
+                        final centerX = (pos + 0.5) * itemWidth;
+                        final left = (centerX - (pillWidth / 2)).clamp(
+                          horizontalInset,
+                          (constraints.maxWidth - pillWidth - horizontalInset)
+                              .clamp(horizontalInset, double.infinity),
+                        );
+
+                        return Positioned(
+                          left: left,
+                          top: 1,
+                          bottom: 1,
+                          width: pillWidth,
+                          child: child!,
+                        );
+                      },
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           gradient: AppTheme.yellowButtonGradient,
@@ -84,15 +147,15 @@ class SmoothBottomNavBar extends StatelessWidget {
 
                     // Interactive navigation items
                     Row(
-                      children: List.generate(items.length, (index) {
+                      children: List.generate(widget.items.length, (index) {
                         return Expanded(
                           child: _SmoothNavBarButton(
-                            item: items[index],
+                            item: widget.items[index],
                             isSelected: index == safeIndex,
                             onTap: () {
                               if (index != safeIndex) {
                                 HapticFeedback.selectionClick();
-                                onDestinationSelected(index);
+                                widget.onDestinationSelected(index);
                               } else {
                                 HapticFeedback.lightImpact();
                               }

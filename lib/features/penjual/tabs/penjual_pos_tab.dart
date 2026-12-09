@@ -593,68 +593,75 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
                 ),
                 const SizedBox(height: 12),
 
-                // Category Chips (Smooth Interactive Chips)
-                SizedBox(
-                  height: 38,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    physics: const BouncingScrollPhysics(
-                        parent: AlwaysScrollableScrollPhysics()),
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: _categories.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 8),
-                    itemBuilder: (ctx, idx) {
-                      final cat = _categories[idx];
-                      return Center(
-                        child: SmoothFilterChip(
-                          label: cat,
-                          isSelected: cat == _selectedCategory,
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 8),
-                          onTap: () => setState(() => _selectedCategory = cat),
-                        ),
-                      );
-                    },
-                  ),
+                // Category Chips (Morphing Spring Pill Bar)
+                SmoothCategoryBar(
+                  categories: _categories,
+                  selectedCategory: _selectedCategory,
+                  onSelected: (cat) => setState(() => _selectedCategory = cat),
+                  outerPadding: const EdgeInsets.symmetric(horizontal: 16),
+                  height: 42,
+                  fontSize: 12,
+                  chipPadding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                 ),
               ],
             ),
           ),
 
-          // Menu Grid
+          // Menu Grid (transisi lembut saat ganti kategori)
           Expanded(
-            child: items.isEmpty
-                ? const KGEmptyState(
-                    icon: Icons.coffee_outlined,
-                    title: 'Menu Tidak Ditemukan',
-                    message: 'Ubah kata kunci pencarian atau kategori filter.',
-                  )
-                : GridView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 14,
-                      mainAxisSpacing: 14,
-                      childAspectRatio: 0.74,
-                    ),
-                    itemCount: items.length,
-                    itemBuilder: (ctx, idx) {
-                      final item = items[idx];
-                      final isAvailable =
-                          stockProvider.isMenuAvailable(cartId, item.id) &&
-                              item.available;
-                      final currentStock =
-                          stockProvider.getCartStock(cartId, item.id);
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 220),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, anim) => FadeTransition(
+                opacity: anim,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0, 0.025),
+                    end: Offset.zero,
+                  ).animate(anim),
+                  child: child,
+                ),
+              ),
+              child: items.isEmpty
+                  ? const KGEmptyState(
+                      key: ValueKey('pos-empty'),
+                      icon: Icons.coffee_outlined,
+                      title: 'Menu Tidak Ditemukan',
+                      message:
+                          'Ubah kata kunci pencarian atau kategori filter.',
+                    )
+                  : GridView.builder(
+                      key: ValueKey('pos-grid-$_selectedCategory'),
+                      physics: const BouncingScrollPhysics(
+                          parent: AlwaysScrollableScrollPhysics()),
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        crossAxisSpacing: 14,
+                        mainAxisSpacing: 14,
+                        childAspectRatio: 0.74,
+                      ),
+                      itemCount: items.length,
+                      itemBuilder: (ctx, idx) {
+                        final item = items[idx];
+                        final isAvailable =
+                            stockProvider.isMenuAvailable(cartId, item.id) &&
+                                item.available;
+                        final currentStock =
+                            stockProvider.getCartStock(cartId, item.id);
 
-                      return _buildMenuCard(
-                        context,
-                        item,
-                        isAvailable: isAvailable,
-                        stock: currentStock,
-                      );
-                    },
-                  ),
+                        return _buildMenuCard(
+                          context,
+                          item,
+                          isAvailable: isAvailable,
+                          stock: currentStock,
+                        );
+                      },
+                    ),
+            ),
           ),
         ],
       ),

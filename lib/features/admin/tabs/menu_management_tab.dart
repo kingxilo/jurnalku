@@ -124,28 +124,15 @@ class _MenuManagementTabState extends State<MenuManagementTab> {
             ),
           ),
 
-          // Category Filter (Smooth Chips)
+          // Category Filter (Morphing Spring Pill Bar)
           SliverToBoxAdapter(
-            child: SizedBox(
-              height: 42,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(
-                    parent: AlwaysScrollableScrollPhysics()),
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                itemCount: _categories.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
-                itemBuilder: (ctx, i) {
-                  final cat = _categories[i];
-                  return Center(
-                    child: SmoothFilterChip(
-                      label: cat,
-                      isSelected: cat == _selectedCategory,
-                      onTap: () => setState(() => _selectedCategory = cat),
-                    ),
-                  );
-                },
-              ),
+            child: SmoothCategoryBar(
+              categories: _categories,
+              selectedCategory: _selectedCategory,
+              onSelected: (cat) => setState(() => _selectedCategory = cat),
+              outerPadding: const EdgeInsets.symmetric(horizontal: 20),
+              height: 44,
+              fontSize: 12,
             ),
           ),
 
