@@ -737,7 +737,7 @@ class _SellersManagementTabState extends State<SellersManagementTab>
       context: context,
       barrierDismissible: false,
       builder: (ctx) {
-        return _DialogDisposeScope(
+        return DisposeScope(
           onDispose: () {
             nameCtrl.dispose();
             locationCtrl.dispose();
@@ -1184,7 +1184,7 @@ class _SellersManagementTabState extends State<SellersManagementTab>
       context: context,
       barrierDismissible: false,
       builder: (ctx) {
-        return _DialogDisposeScope(
+        return DisposeScope(
           onDispose: () {
             nameCtrl.dispose();
             emailCtrl.dispose();
@@ -1802,28 +1802,4 @@ class _SellersManagementTabState extends State<SellersManagementTab>
       ),
     );
   }
-}
-
-class _DialogDisposeScope extends StatefulWidget {
-  final VoidCallback onDispose;
-  final Widget child;
-
-  const _DialogDisposeScope({
-    required this.onDispose,
-    required this.child,
-  });
-
-  @override
-  State<_DialogDisposeScope> createState() => _DialogDisposeScopeState();
-}
-
-class _DialogDisposeScopeState extends State<_DialogDisposeScope> {
-  @override
-  void dispose() {
-    widget.onDispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
 }

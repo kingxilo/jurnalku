@@ -174,38 +174,6 @@ class TransactionProvider extends ChangeNotifier {
     }
   }
 
-  Future<TransactionModel> addTransaction(TransactionModel tx) async {
-    _error = null;
-    try {
-      final ref = await _db.collection('transactions').add(tx.toMap());
-      final savedModel = TransactionModel.fromMap(ref.id, tx.toMap());
-      _transactions.insert(0, savedModel);
-      notifyListeners();
-      return savedModel;
-    } catch (e) {
-      _error = e.toString();
-      // Fallback: add locally
-      final generatedId = 'TX-${DateTime.now().millisecondsSinceEpoch}';
-      final newModel = TransactionModel(
-        id: generatedId,
-        cartId: tx.cartId,
-        cartName: tx.cartName,
-        sellerId: tx.sellerId,
-        sellerName: tx.sellerName,
-        items: tx.items,
-        totalAmount: tx.totalAmount,
-        paymentMethod: tx.paymentMethod,
-        cashAmount: tx.cashAmount,
-        changeAmount: tx.changeAmount,
-        status: tx.status,
-        createdAt: tx.createdAt,
-      );
-      _transactions.insert(0, newModel);
-      notifyListeners();
-      return newModel;
-    }
-  }
-
   // Best selling analysis
   Map<String, int> get bestSellingItems => bestSellingFor(todaysTransactions);
 

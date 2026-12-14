@@ -66,6 +66,11 @@ class MenuImage extends StatelessWidget {
       return _buildFallback();
     }
 
+    final int targetCacheWidth =
+        (width != null && width!.isFinite && width! > 0)
+            ? (width! * 2.5).round().clamp(120, 640)
+            : 480;
+
     if (trimmed.startsWith('data:image')) {
       final bytes = _decodeDataUri(trimmed);
       if (bytes == null || bytes.isEmpty) {
@@ -75,6 +80,7 @@ class MenuImage extends StatelessWidget {
         bytes,
         width: width,
         height: height,
+        cacheWidth: targetCacheWidth,
         fit: fit,
         gaplessPlayback: true,
         errorBuilder: (_, __, ___) => _buildFallback(),
@@ -85,6 +91,7 @@ class MenuImage extends StatelessWidget {
       imageUrl: trimmed,
       width: width,
       height: height,
+      memCacheWidth: targetCacheWidth,
       fit: fit,
       placeholder: (_, __) => _buildFallback(),
       errorWidget: (_, __, ___) => _buildFallback(),

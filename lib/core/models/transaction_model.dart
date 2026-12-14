@@ -19,6 +19,24 @@ class TransactionItem {
 
   int get subtotal => price * qty;
 
+  TransactionItem copyWith({
+    String? menuId,
+    String? name,
+    int? price,
+    int? qty,
+    String? sugar,
+    String? ice,
+  }) {
+    return TransactionItem(
+      menuId: menuId ?? this.menuId,
+      name: name ?? this.name,
+      price: price ?? this.price,
+      qty: qty ?? this.qty,
+      sugar: sugar ?? this.sugar,
+      ice: ice ?? this.ice,
+    );
+  }
+
   factory TransactionItem.fromMap(Map<String, dynamic> map) {
     return TransactionItem(
       menuId: map['menuId'] ?? '',

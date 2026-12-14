@@ -13,6 +13,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/kg_widgets.dart';
 import '../../../core/widgets/menu_image.dart';
+import '../widgets/change_cart_modal.dart';
 
 class PenjualPosTab extends StatefulWidget {
   const PenjualPosTab({super.key});
@@ -174,14 +175,7 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
     setState(() {
       if (_cartItems.containsKey(key)) {
         final existing = _cartItems[key]!;
-        _cartItems[key] = TransactionItem(
-          menuId: menu.id,
-          name: menu.name,
-          price: menu.price,
-          qty: existing.qty + 1,
-          sugar: sugar,
-          ice: ice,
-        );
+        _cartItems[key] = existing.copyWith(qty: existing.qty + 1);
       } else {
         _cartItems[key] = TransactionItem(
           menuId: menu.id,
@@ -196,20 +190,35 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
     return true;
   }
 
+  bool _increaseQty(String key, String cartId) {
+    final item = _cartItems[key];
+    if (item == null) return false;
+    final stockProvider = context.read<StockProvider>();
+    final avail = stockProvider.getCartStock(cartId, item.menuId);
+    if (_cartQtyForMenu(item.menuId) >= avail) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Stok ${item.name} hanya tersedia $avail cup.'),
+          backgroundColor: AppTheme.danger,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return false;
+    }
+    HapticFeedback.lightImpact();
+    setState(() {
+      _cartItems[key] = item.copyWith(qty: item.qty + 1);
+    });
+    return true;
+  }
+
   void _decreaseQty(String key) {
     HapticFeedback.lightImpact();
     setState(() {
       if (_cartItems.containsKey(key)) {
         if (_cartItems[key]!.qty > 1) {
           final item = _cartItems[key]!;
-          _cartItems[key] = TransactionItem(
-            menuId: item.menuId,
-            name: item.name,
-            price: item.price,
-            qty: item.qty - 1,
-            sugar: item.sugar,
-            ice: item.ice,
-          );
+          _cartItems[key] = item.copyWith(qty: item.qty - 1);
         } else {
           _cartItems.remove(key);
         }
@@ -1224,7 +1233,6 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
         return StatefulBuilder(
           builder: (ctx, setSheetState) {
             final menuProvider = context.read<MenuProvider>();
-            final stockProvider = context.read<StockProvider>();
 
             return Container(
               constraints: BoxConstraints(
@@ -1410,29 +1418,9 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
                                   // Increase button
                                   InkWell(
                                     onTap: () {
-                                      final avail = stockProvider.getCartStock(cartId, item.menuId);
-                                      final totalMenuQty = _cartQtyForMenu(item.menuId);
-                                      if (totalMenuQty >= avail) {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(
-                                            content: Text('Stok ${item.name} hanya tersedia $avail cup.'),
-                                            backgroundColor: AppTheme.danger,
-                                            behavior: SnackBarBehavior.floating,
-                                          ),
-                                        );
-                                        return;
+                                      if (_increaseQty(key, cartId)) {
+                                        setSheetState(() {});
                                       }
-                                      setState(() {
-                                        _cartItems[key] = TransactionItem(
-                                          menuId: item.menuId,
-                                          name: item.name,
-                                          price: item.price,
-                                          qty: item.qty + 1,
-                                          sugar: item.sugar,
-                                          ice: item.ice,
-                                        );
-                                      });
-                                      setSheetState(() {});
                                     },
                                     borderRadius: BorderRadius.circular(8),
                                     child: Container(
@@ -1621,6 +1609,7 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
   // Modal Checkout & Pembayaran
   void _showCheckoutModal(BuildContext context, String cartId) {
     String paymentMethod = 'QRIS';
+    bool isSubmitting = false;
 
     showModalBottomSheet(
       context: context,
@@ -1724,34 +1713,9 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
                                   IconButton(
                                     visualDensity: VisualDensity.compact,
                                     onPressed: () {
-                                      final stockProvider =
-                                          context.read<StockProvider>();
-                                      final avail = stockProvider.getCartStock(
-                                          cartId, item.menuId);
-                                      if (_cartQtyForMenu(item.menuId) >=
-                                          avail) {
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                                'Stok ${item.name} hanya tersedia $avail cup.'),
-                                            backgroundColor: AppTheme.danger,
-                                            behavior: SnackBarBehavior.floating,
-                                          ),
-                                        );
-                                        return;
+                                      if (_increaseQty(key, cartId)) {
+                                        setCheckoutState(() {});
                                       }
-                                      setState(() {
-                                        _cartItems[key] = TransactionItem(
-                                          menuId: item.menuId,
-                                          name: item.name,
-                                          price: item.price,
-                                          qty: item.qty + 1,
-                                          sugar: item.sugar,
-                                          ice: item.ice,
-                                        );
-                                      });
-                                      setCheckoutState(() {});
                                     },
                                     icon: const Icon(Icons.add_circle_outline,
                                         size: 18, color: AppTheme.textMain),
@@ -1917,13 +1881,13 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
 
                     const SizedBox(height: 20),
 
-                    // Submit Transaction Button (Desain referensi tombol batal: warna hijau, teks hijau)
+                    // Submit Transaction Button (Anti double-tap & spinner langsung aktif)
                     InkWell(
-                      onTap: _isProcessing
+                      onTap: (isSubmitting || _isProcessing)
                           ? null
                           : () async {
                               if (!_validateCartBeforeCheckout(cartId)) return;
-                              setCheckoutState(() {});
+                              setCheckoutState(() => isSubmitting = true);
                               final saved = await _processSaveTransaction(
                                 cartId: cartId,
                                 paymentMethod: paymentMethod,
@@ -1945,7 +1909,7 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
                                   );
                                 }
                               } else if (ctx.mounted) {
-                                setCheckoutState(() {});
+                                setCheckoutState(() => isSubmitting = false);
                               }
                             },
                       borderRadius: BorderRadius.circular(14),
@@ -1963,7 +1927,7 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            if (_isProcessing) ...[
+                            if (isSubmitting || _isProcessing) ...[
                               const SizedBox(
                                 width: 16,
                                 height: 16,
@@ -2240,238 +2204,13 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
   }
 
   void _showChangeCartModal(BuildContext context, String? currentCartId) {
-    final cartMgr = context.read<CartManagementProvider>();
-    final auth = context.read<AuthProvider>();
-    final user = auth.currentUser;
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppTheme.bgCard,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(ctx).size.height * 0.78,
-          ),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              20,
-              20,
-              20,
-              MediaQuery.of(ctx).padding.bottom + 16,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'Pilih Gerobak Jualan',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.textMain,
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => Navigator.pop(ctx),
-                      icon: const Icon(Icons.close_rounded,
-                          color: AppTheme.textMuted),
-                    ),
-                  ],
-                ),
-                const Divider(color: AppTheme.borderColor),
-                const SizedBox(height: 10),
-                Flexible(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        ...cartMgr.carts.map((c) {
-                final isSelected = c.id == currentCartId;
-                final isOffline = !c.isOnline;
-                final isOccupiedByOther =
-                    c.sellerId.isNotEmpty && c.sellerId != user?.uid;
-                final canSelect = !isOffline && !isOccupiedByOther;
-
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? Colors.white
-                        : (canSelect
-                            ? AppTheme.bgCard
-                            : AppTheme.bgCardElevated.withValues(alpha: 0.6)),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: isSelected
-                          ? AppTheme.textMain
-                          : (canSelect
-                              ? AppTheme.borderColor
-                              : AppTheme.borderColor.withValues(alpha: 0.5)),
-                      width: isSelected ? 1.5 : 1.0,
-                    ),
-                    boxShadow: isSelected ? AppTheme.cardShadow : null,
-                  ),
-                  child: ListTile(
-                    contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-                    leading: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? AppTheme.primary
-                            : (canSelect
-                                ? AppTheme.bgCardElevated
-                                : AppTheme.bgCardElevated.withValues(alpha: 0.6)),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Icon(
-                        Icons.shopping_cart_rounded,
-                        color: isSelected
-                            ? Colors.black
-                            : (canSelect ? AppTheme.textMain : AppTheme.textDim),
-                        size: 20,
-                      ),
-                    ),
-                    title: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            c.name,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight:
-                                  isSelected ? FontWeight.w700 : FontWeight.w600,
-                              color: canSelect
-                                  ? AppTheme.textMain
-                                  : AppTheme.textDim,
-                            ),
-                          ),
-                        ),
-                        if (isOffline)
-                          const KGBadge(
-                            label: 'Nonaktif / Tutup',
-                            color: AppTheme.danger,
-                            bgColor: Color(0x22DC2626),
-                          )
-                        else if (isOccupiedByOther)
-                          KGBadge(
-                            label: 'Diisi: ${c.sellerName}',
-                            color: AppTheme.warning,
-                            bgColor: const Color(0x22F59E0B),
-                          )
-                        else if (isSelected)
-                          KGBadge.success('Aktif'),
-                      ],
-                    ),
-                    subtitle: Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(
-                        isOffline
-                            ? '${c.location} • Dinonaktifkan oleh Admin'
-                            : (isOccupiedByOther
-                                ? '${c.location} • Sedang digunakan oleh ${c.sellerName}'
-                                : '${c.location}${c.shift.isNotEmpty ? ' • ${c.shift}' : ''}'),
-                        style: TextStyle(
-                          fontSize: 11,
-                          color:
-                              canSelect ? AppTheme.textMuted : AppTheme.textDim,
-                        ),
-                      ),
-                    ),
-                    trailing: isSelected
-                        ? const Icon(Icons.check_circle_rounded,
-                            color: AppTheme.success, size: 22)
-                        : null,
-                    onTap: () async {
-                      if (isOffline) {
-                        Navigator.pop(ctx);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                                'Gerobak "${c.name}" dinonaktifkan oleh Admin dan tidak dapat dipilih.'),
-                            backgroundColor: AppTheme.danger,
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
-                        return;
-                      }
-                      if (isOccupiedByOther) {
-                        Navigator.pop(ctx);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                                'Gerobak "${c.name}" sedang digunakan oleh barista ${c.sellerName}.'),
-                            backgroundColor: AppTheme.warning,
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
-                        return;
-                      }
-
-                      Navigator.pop(ctx);
-
-                      try {
-                        // Clear assignment from old cart if needed
-                        if (currentCartId != null && currentCartId != c.id) {
-                          final oldCart = cartMgr.findById(currentCartId);
-                          if (oldCart != null &&
-                              oldCart.sellerId == user?.uid) {
-                            await cartMgr.updateCart(oldCart.copyWith(
-                                sellerId: '',
-                                sellerName: '',
-                                clearSeller: true));
-                          }
-                        }
-
-                        await auth.updateCartAssignment(c.id);
-                        if (user != null) {
-                          await cartMgr.updateCart(c.copyWith(
-                              sellerId: user.uid, sellerName: user.name));
-                        }
-
-                        if (mounted) {
-                          setState(() => _cartItems.clear());
-                        }
-
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('Berhasil beralih ke "${c.name}"'),
-                              backgroundColor: AppTheme.success,
-                              behavior: SnackBarBehavior.floating,
-                            ),
-                          );
-                        }
-                      } catch (e) {
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('Gagal beralih gerobak: $e'),
-                              backgroundColor: AppTheme.danger,
-                              behavior: SnackBarBehavior.floating,
-                            ),
-                          );
-                        }
-                      }
-                    },
-                  ),
-                );
-              }),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
+    showChangeCartModal(
+      context,
+      currentCartId: currentCartId,
+      onCartSwitched: () {
+        if (mounted) {
+          setState(() => _cartItems.clear());
+        }
       },
     );
   }

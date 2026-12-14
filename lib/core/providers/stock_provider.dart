@@ -110,6 +110,7 @@ class StockProvider extends ChangeNotifier {
     }, onError: (e) {
       _listening = false;
       _error = e.toString();
+      notifyListeners();
     }));
 
     _subs.add(_db.collection('stock').doc('cartStocks').snapshots().listen((snap) {
@@ -130,28 +131,36 @@ class StockProvider extends ChangeNotifier {
     }, onError: (e) {
       _listening = false;
       _error = e.toString();
+      notifyListeners();
     }));
 
     // Also listen to cart_stocks collection if data is structured per cart document
     _subs.add(_db.collection('cart_stocks').snapshots().listen((snap) {
-      if (snap.docs.isNotEmpty) {
-        for (var doc in snap.docs) {
-          final stockData = doc.data();
-          final stockMap = <String, int>{};
-          stockData.forEach((k, v) {
-            if (v is num) {
-              stockMap[k] = v.toInt();
-            }
-          });
-          if (stockMap.isNotEmpty) {
-            _cartStocks[doc.id] = stockMap;
+      for (final doc in snap.docs) {
+        final stockData = doc.data();
+        final stockMap = <String, int>{};
+        stockData.forEach((k, v) {
+          if (v is num) {
+            stockMap[k] = v.toInt();
+          }
+        });
+        _cartStocks[doc.id] = stockMap;
+      }
+      if (snap.docs.isEmpty && _cartStocks.isNotEmpty) {
+        // Biarkan data dari stock/cartStocks jika koleksi cart_stocks masih kosong
+      } else {
+        // Bersihkan doc yang dihapus dari cart_stocks
+        for (final change in snap.docChanges) {
+          if (change.type == DocumentChangeType.removed) {
+            _cartStocks.remove(change.doc.id);
           }
         }
-        notifyListeners();
       }
+      notifyListeners();
     }, onError: (e) {
       _listening = false;
       _error = e.toString();
+      notifyListeners();
     }));
 
     // Listen to cart_menu_status collection (per-cart menu status)
@@ -172,6 +181,7 @@ class StockProvider extends ChangeNotifier {
     }, onError: (e) {
       _listening = false;
       _error = e.toString();
+      notifyListeners();
     }));
 
     _subs.add(_db.collection('stock').doc('availability').snapshots().listen((snap) {
@@ -189,6 +199,7 @@ class StockProvider extends ChangeNotifier {
     }, onError: (e) {
       _listening = false;
       _error = e.toString();
+      notifyListeners();
     }));
 
     _subs.add(_db
@@ -203,6 +214,7 @@ class StockProvider extends ChangeNotifier {
     }, onError: (e) {
       _listening = false;
       _error = e.toString();
+      notifyListeners();
     }));
   }
 
@@ -237,41 +249,6 @@ class StockProvider extends ChangeNotifier {
       _menuAvailability.putIfAbsent(cleanCartId, () => {})[menuId] = current;
       notifyListeners();
       debugPrint('Error toggleMenuAvailability: $e');
-      rethrow;
-    }
-  }
-
-  Future<void> deductCartStock(
-      String cartId, Map<String, int> itemsToDeduct) async {
-    _error = null;
-    final cartStocksRef = _db.collection('stock').doc('cartStocks');
-    try {
-      await _db.runTransaction((transaction) async {
-        final cartStocksDoc = await transaction.get(cartStocksRef);
-        final cartStocksData = cartStocksDoc.exists
-            ? Map<String, dynamic>.from(cartStocksDoc.data() ?? {})
-            : <String, dynamic>{};
-
-        final cartMap = cartStocksData[cartId] is Map
-            ? Map<String, dynamic>.from(cartStocksData[cartId] as Map)
-            : <String, dynamic>{};
-
-        itemsToDeduct.forEach((menuId, qty) {
-          final current = (cartMap[menuId] as num?)?.toInt() ?? 0;
-          if (current < qty) {
-            throw Exception('Stok tidak mencukupi (tersedia: $current cup, diminta: $qty cup)');
-          }
-          cartMap[menuId] = current - qty;
-        });
-
-        cartStocksData[cartId] = cartMap;
-        transaction.set(cartStocksRef, cartStocksData, SetOptions(merge: true));
-        final cartStockDocRef = _db.collection('cart_stocks').doc(cartId);
-        transaction.set(cartStockDocRef, cartMap, SetOptions(merge: true));
-      });
-    } catch (e) {
-      _error = e.toString().replaceAll('Exception: ', '');
-      notifyListeners();
       rethrow;
     }
   }
@@ -429,6 +406,7 @@ class StockProvider extends ChangeNotifier {
   }
 
   Future<void> setCartStock(String cartId, String menuId, int qty) async {
+    final previous = _cartStocks[cartId]?[menuId];
     _cartStocks.putIfAbsent(cartId, () => {})[menuId] = qty;
     notifyListeners();
     try {
@@ -439,6 +417,13 @@ class StockProvider extends ChangeNotifier {
         menuId: qty
       }, SetOptions(merge: true));
     } catch (e) {
+      if (previous != null) {
+        _cartStocks.putIfAbsent(cartId, () => {})[menuId] = previous;
+      } else {
+        _cartStocks[cartId]?.remove(menuId);
+      }
+      _error = 'Gagal memperbarui stok gerobak: $e';
+      notifyListeners();
       debugPrint('Error setCartStock: $e');
       rethrow;
     }

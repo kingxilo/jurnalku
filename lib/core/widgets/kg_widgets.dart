@@ -617,3 +617,69 @@ class KGShimmerBox extends StatelessWidget {
     );
   }
 }
+
+// ─── Shared Dialog / Sheet Controller Dispose Scope ──────────────────────────
+class DisposeScope extends StatefulWidget {
+  final VoidCallback onDispose;
+  final Widget child;
+
+  const DisposeScope({
+    super.key,
+    required this.onDispose,
+    required this.child,
+  });
+
+  @override
+  State<DisposeScope> createState() => _DisposeScopeState();
+}
+
+class _DisposeScopeState extends State<DisposeScope> {
+  @override
+  void dispose() {
+    widget.onDispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+// ─── Shared Logout Confirmation Dialog ───────────────────────────────────────
+Future<bool> showLogoutConfirmDialog(
+  BuildContext context, {
+  required String message,
+}) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      backgroundColor: AppTheme.bgCard,
+      title: const Text(
+        'Keluar?',
+        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17),
+      ),
+      content: Text(
+        message,
+        style: const TextStyle(color: AppTheme.textMuted, fontSize: 13),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: const Text('Batal', style: TextStyle(color: AppTheme.textMuted)),
+        ),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppTheme.danger,
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+          onPressed: () => Navigator.pop(ctx, true),
+          child: const Text('Ya, Keluar'),
+        ),
+      ],
+    ),
+  );
+  return confirmed == true;
+}

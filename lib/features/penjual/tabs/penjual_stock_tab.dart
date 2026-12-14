@@ -489,7 +489,7 @@ class _PenjualStockTabState extends State<PenjualStockTab>
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) {
-        return _SheetDisposeScope(
+        return DisposeScope(
           onDispose: qtyCtrl.dispose,
           child: StatefulBuilder(
             builder: (ctx, setModalState) {
@@ -759,28 +759,4 @@ class _PenjualStockTabState extends State<PenjualStockTab>
       },
     );
   }
-}
-
-class _SheetDisposeScope extends StatefulWidget {
-  final VoidCallback onDispose;
-  final Widget child;
-
-  const _SheetDisposeScope({
-    required this.onDispose,
-    required this.child,
-  });
-
-  @override
-  State<_SheetDisposeScope> createState() => _SheetDisposeScopeState();
-}
-
-class _SheetDisposeScopeState extends State<_SheetDisposeScope> {
-  @override
-  void dispose() {
-    widget.onDispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
 }

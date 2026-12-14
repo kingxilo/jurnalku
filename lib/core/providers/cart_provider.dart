@@ -85,9 +85,6 @@ class CartManagementProvider extends ChangeNotifier {
     _listening = true;
     _error = null;
 
-    // Bersihkan gerobak dummy lama jika ada di Firestore agar data mulai dari 0 murni
-    _purgeLegacyDummyCarts();
-
     _sub = _db.collection('carts').snapshots().listen((snap) {
       if (snap.docs.isEmpty) {
         _carts = [];
@@ -111,28 +108,6 @@ class CartManagementProvider extends ChangeNotifier {
   void dispose() {
     _sub?.cancel();
     super.dispose();
-  }
-
-  /// Bersihkan gerobak default bawaan (dummy) dari Firebase secara otomatis
-  /// agar database pengguna benar-benar mulai dari 0 tanpa dummy bawaan
-  Future<void> _purgeLegacyDummyCarts() async {
-    final legacyDummyNames = [
-      'Gerobak 01 - Sudirman',
-      'Gerobak 02 - Blok M',
-      'Gerobak 03 - Kuningan',
-    ];
-
-    try {
-      final snap = await _db.collection('carts').get();
-      for (final doc in snap.docs) {
-        final name = doc.data()['name'] as String? ?? '';
-        if (legacyDummyNames.contains(name.trim())) {
-          await deleteCart(doc.id);
-        }
-      }
-    } catch (_) {
-      // Abaikan jika offline / permission belum aktif
-    }
   }
 
   /// Tambah data gerobak baru ke Firestore dan sinkron lokal seketika
@@ -196,43 +171,32 @@ class CartManagementProvider extends ChangeNotifier {
 
   /// Hapus gerobak dari Firestore beserta stok terkait dan sinkron lokal seketika
   Future<void> deleteCart(String id) async {
-    if (id.trim().isEmpty) return;
+    final cleanId = id.trim();
+    if (cleanId.isEmpty) return;
     _error = null;
-    _carts.removeWhere((c) => c.id == id.trim());
+    final previous = List<CartModel>.from(_carts);
+    _carts.removeWhere((c) => c.id == cleanId);
     notifyListeners();
     try {
-      await _db.collection('carts').doc(id.trim()).delete();
+      await _db.collection('carts').doc(cleanId).delete();
       await _db
           .collection('cart_stocks')
-          .doc(id.trim())
+          .doc(cleanId)
           .delete()
           .catchError((_) {});
       await _db
           .collection('cart_menu_status')
-          .doc(id.trim())
+          .doc(cleanId)
           .delete()
           .catchError((_) {});
+      await _db
+          .collection('stock')
+          .doc('cartStocks')
+          .update({cleanId: FieldValue.delete()})
+          .catchError((_) {});
     } catch (e) {
+      _carts = previous;
       _error = 'Gagal menghapus gerobak: $e';
-      notifyListeners();
-      rethrow;
-    }
-  }
-
-  /// Hapus seluruh gerobak dari Firestore dan bersihkan data
-  Future<void> clearAllCarts() async {
-    _error = null;
-    try {
-      final snap = await _db.collection('carts').get();
-      final batch = _db.batch();
-      for (final doc in snap.docs) {
-        batch.delete(doc.reference);
-      }
-      await batch.commit();
-      _carts = [];
-      notifyListeners();
-    } catch (e) {
-      _error = 'Gagal membersihkan gerobak: $e';
       notifyListeners();
       rethrow;
     }

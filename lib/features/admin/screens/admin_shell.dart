@@ -123,36 +123,12 @@ class _AdminShellState extends State<AdminShell> {
   }
 
   Future<void> _confirmLogout(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppTheme.bgCard,
-        title: const Text('Keluar?',
-            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
-        content: const Text(
-          'Sesi admin akan ditutup.',
-          style: TextStyle(color: AppTheme.textMuted, fontSize: 13),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Batal', style: TextStyle(color: AppTheme.textMuted)),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.danger,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            ),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Ya, Keluar'),
-          ),
-        ],
-      ),
+    final confirmed = await showLogoutConfirmDialog(
+      context,
+      message: 'Sesi admin akan ditutup.',
     );
 
-    if (confirmed == true && mounted) {
+    if (confirmed && mounted) {
       if (!context.mounted) return;
       await context.read<AuthProvider>().signOut();
       if (!context.mounted) return;

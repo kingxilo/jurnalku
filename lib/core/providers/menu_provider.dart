@@ -97,81 +97,6 @@ class MenuProvider extends ChangeNotifier {
     super.dispose();
   }
 
-  Future<void> _seedDefaultMenus() async {
-    final defaults = [
-      {
-        'name': 'Kopi Susu Gula Aren',
-        'category': 'Espresso Based',
-        'price': 15000,
-        'cost': 6500,
-        'description':
-            'Espresso blend mantap dengan susu segar dan gula aren asli.',
-        'imageUrl':
-            'https://images.unsplash.com/photo-1541167760496-1628856ab772?w=500',
-        'available': true,
-      },
-      {
-        'name': 'Americano Dingin',
-        'category': 'Espresso Based',
-        'price': 12000,
-        'cost': 4500,
-        'description': 'Double shot espresso dingin yang segar dan pekat.',
-        'imageUrl':
-            'https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=500',
-        'available': true,
-      },
-      {
-        'name': 'Caramel Macchiato',
-        'category': 'Espresso Based',
-        'price': 18000,
-        'cost': 8000,
-        'description':
-            'Susu vanilla manis dengan siraman espresso dan saus karamel.',
-        'imageUrl':
-            'https://images.unsplash.com/photo-1485808191679-5f86510681a2?w=500',
-        'available': true,
-      },
-      {
-        'name': 'Matcha Latte Creamy',
-        'category': 'Non-Coffee',
-        'price': 16000,
-        'cost': 7000,
-        'description': 'Bubuk matcha murni dipadu susu segar gurih.',
-        'imageUrl':
-            'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=500',
-        'available': true,
-      },
-      {
-        'name': 'Cokelat Klasik',
-        'category': 'Non-Coffee',
-        'price': 14000,
-        'cost': 6000,
-        'description': 'Cokelat Belgia lezat disajikan dingin menyegarkan.',
-        'imageUrl':
-            'https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?w=500',
-        'available': true,
-      },
-      {
-        'name': 'Croissant Butter',
-        'category': 'Snack',
-        'price': 12000,
-        'cost': 6000,
-        'description': 'Roti croissant renyah dengan aroma mentega wangi.',
-        'imageUrl':
-            'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=500',
-        'available': true,
-      },
-    ];
-
-    for (final item in defaults) {
-      await _db.collection('menus').add({
-        ...item,
-        'createdAt': FieldValue.serverTimestamp(),
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
-    }
-  }
-
   /// Tambah menu baru langsung ke Firestore dan sinkron lokal seketika
   Future<String> addItem(MenuItemModel item) async {
     _error = null;
@@ -230,33 +155,14 @@ class MenuProvider extends ChangeNotifier {
     final cleanId = id.trim();
     if (cleanId.isEmpty) return;
     _error = null;
+    final previous = List<MenuItemModel>.from(_items);
     _items.removeWhere((m) => m.id == cleanId);
     notifyListeners();
     try {
       await _db.collection('menus').doc(cleanId).delete();
     } catch (e) {
+      _items = previous;
       _error = 'Gagal menghapus menu: $e';
-      notifyListeners();
-      rethrow;
-    }
-  }
-
-  /// Reset dan pulihkan menu default (jika diperlukan oleh Admin)
-  Future<void> resetToDefaultMenus() async {
-    _error = null;
-    try {
-      // Hapus menu yang ada
-      final snap = await _db.collection('menus').get();
-      final batch = _db.batch();
-      for (final doc in snap.docs) {
-        batch.delete(doc.reference);
-      }
-      await batch.commit();
-
-      // Seed ulang default
-      await _seedDefaultMenus();
-    } catch (e) {
-      _error = 'Gagal mereset menu: $e';
       notifyListeners();
       rethrow;
     }

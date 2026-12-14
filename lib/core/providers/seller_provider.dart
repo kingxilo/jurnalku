@@ -40,7 +40,8 @@ class SellerProvider extends ChangeNotifier {
   bool _listening = false;
 
   void updateAuth(AuthProvider auth) {
-    if (!auth.isLoggedIn) {
+    // Hanya Admin yang memerlukan daftar seluruh barista/penjual
+    if (!auth.isLoggedIn || !auth.isAdmin) {
       _stopListening();
       return;
     }
@@ -63,6 +64,8 @@ class SellerProvider extends ChangeNotifier {
     _listening = false;
     _activeUid = null;
     _error = null;
+    _sellers = [];
+    _isLoading = false;
   }
 
   void _restartListening() {
@@ -100,6 +103,7 @@ class SellerProvider extends ChangeNotifier {
   /// Tambah data barista ke Firestore dan sinkron lokal seketika
   Future<void> addSeller(UserModel seller) async {
     _error = null;
+    final previous = List<UserModel>.from(_sellers);
     final idx = _sellers.indexWhere((s) => s.uid == seller.uid);
     if (idx != -1) {
       _sellers[idx] = seller;
@@ -115,6 +119,7 @@ class SellerProvider extends ChangeNotifier {
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
     } catch (e) {
+      _sellers = previous;
       _error = 'Gagal menambahkan barista: $e';
       notifyListeners();
       rethrow;
@@ -124,6 +129,7 @@ class SellerProvider extends ChangeNotifier {
   /// Update data barista di Firestore dan sinkron lokal seketika
   Future<void> updateSeller(UserModel seller) async {
     _error = null;
+    final previous = List<UserModel>.from(_sellers);
     final idx = _sellers.indexWhere((s) => s.uid == seller.uid);
     if (idx != -1) {
       _sellers[idx] = seller;
@@ -136,6 +142,7 @@ class SellerProvider extends ChangeNotifier {
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
     } catch (e) {
+      _sellers = previous;
       _error = 'Gagal memperbarui barista: $e';
       notifyListeners();
       rethrow;
@@ -147,12 +154,14 @@ class SellerProvider extends ChangeNotifier {
     _error = null;
     final cleanUid = uid.trim();
     if (cleanUid.isEmpty) return;
+    final previous = List<UserModel>.from(_sellers);
     _sellers.removeWhere((s) => s.uid == cleanUid);
     notifyListeners();
 
     try {
       await _db.collection('users').doc(cleanUid).delete();
     } catch (e) {
+      _sellers = previous;
       _error = 'Gagal menghapus barista: $e';
       notifyListeners();
       rethrow;

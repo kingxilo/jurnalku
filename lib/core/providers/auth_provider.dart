@@ -74,7 +74,7 @@ class AuthProvider extends ChangeNotifier {
         _isSessionVerified = true;
       } else {
         final ok = await _loadUserData(user.uid, user.email);
-        if (!ok && _errorMessage == 'Akun ini dinonaktifkan oleh Admin.') {
+        if (!ok) {
           _suppressAuthListener = true;
           try {
             await _auth.signOut();
@@ -158,24 +158,12 @@ class AuthProvider extends ChangeNotifier {
             await matchedDoc.reference.delete().catchError((_) {});
           }
         } else {
-          // 3. User valid di Firebase Auth tapi belum punya profil Firestore:
-          // Buat otomatis profil seller agar tidak terkunci keluar
-          final defaultName = cleanEmail.contains('@')
-              ? cleanEmail.split('@')[0]
-              : 'Barista';
-          final autoData = <String, dynamic>{
-            'id': uid,
-            'uid': uid,
-            'name': defaultName,
-            'email': cleanEmail.isNotEmpty ? cleanEmail : (email ?? ''),
-            'role': 'seller',
-            'cartId': '',
-            'status': 'Aktif',
-            'rating': 5.0,
-            'joinedDate': DateTime.now().toIso8601String().split('T')[0],
-          };
-          await _db.collection('users').doc(uid).set(autoData);
-          data = autoData;
+          // 3. User valid di Firebase Auth tapi tidak ditemukan di Firestore
+          // (misalnya sudah dihapus oleh Admin): tolak agar tidak auto-recreate.
+          _errorMessage = 'Akun tidak ditemukan atau telah dihapus oleh Admin.';
+          _currentUser = null;
+          _status = AuthStatus.unauthenticated;
+          return false;
         }
       }
 
@@ -218,20 +206,6 @@ class AuthProvider extends ChangeNotifier {
       _errorMessage = 'Gagal memuat data pengguna: $e';
       return false;
     }
-  }
-
-  /// Switch active role
-  Future<void> switchRole(String newRole) async {
-    if (_currentUser == null) return;
-    try {
-      _currentUser = _currentUser!.copyWith(role: newRole);
-      await _db
-          .collection('users')
-          .doc(_currentUser!.uid)
-          .set({'role': newRole}, SetOptions(merge: true));
-      await _saveCachedProfile(_currentUser!);
-      notifyListeners();
-    } catch (_) {}
   }
 
   /// Update assigned cart ID for current user
@@ -508,46 +482,6 @@ class AuthProvider extends ChangeNotifier {
       if (tempApp != null) {
         await tempApp.delete();
       }
-    }
-  }
-
-  /// Register a new user (Admin use case for adding penjual)
-  Future<bool> registerUser({
-    required String email,
-    required String password,
-    required String name,
-    required String role,
-    String? cartId,
-    String? phone,
-  }) async {
-    try {
-      final credential = await _auth.createUserWithEmailAndPassword(
-        email: email.trim(),
-        password: password.trim(),
-      );
-
-      if (credential.user != null) {
-        final uid = credential.user!.uid;
-        final user = UserModel(
-          uid: uid,
-          email: email.trim(),
-          name: name.trim(),
-          role: role,
-          cartId: cartId,
-          phone: phone,
-          joinedDate: DateTime.now().toIso8601String().split('T')[0],
-        );
-
-        await _db.collection('users').doc(uid).set(user.toMap());
-        return true;
-      }
-      return false;
-    } on FirebaseAuthException catch (e) {
-      _errorMessage = _mapAuthError(e.code);
-      return false;
-    } catch (e) {
-      _errorMessage = 'Gagal mendaftarkan pengguna.';
-      return false;
     }
   }
 
