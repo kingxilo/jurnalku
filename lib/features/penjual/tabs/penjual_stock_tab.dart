@@ -273,6 +273,8 @@ class _PenjualStockTabState extends State<PenjualStockTab>
                 borderRadius: BorderRadius.circular(10),
                 child: MenuImage(
                   imageUrl: item.imageUrl,
+                  menuName: item.name,
+                  category: item.category,
                   width: 50,
                   height: 50,
                   fit: BoxFit.cover,

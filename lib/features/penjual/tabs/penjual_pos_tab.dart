@@ -751,6 +751,8 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
                         const BorderRadius.vertical(top: Radius.circular(20)),
                     child: MenuImage(
                       imageUrl: item.imageUrl,
+                      menuName: item.name,
+                      category: item.category,
                       fit: BoxFit.cover,
                       placeholder: Container(
                         color: AppTheme.bgCardElevated,
@@ -1342,6 +1344,8 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
                                 borderRadius: BorderRadius.circular(10),
                                 child: MenuImage(
                                   imageUrl: menuItem?.imageUrl ?? '',
+                                  menuName: item.name,
+                                  category: menuItem?.category,
                                   width: 44,
                                   height: 44,
                                   fit: BoxFit.cover,

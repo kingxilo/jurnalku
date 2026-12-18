@@ -320,45 +320,32 @@ class _WarehouseStockViewState extends State<_WarehouseStockView> {
               padding: const EdgeInsets.all(12),
               child: Row(
                 children: [
-                  menu.imageUrl.isNotEmpty
-                      ? ClipRRect(
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: MenuImage(
+                      imageUrl: menu.imageUrl,
+                      menuName: menu.name,
+                      category: menu.category,
+                      width: 38,
+                      height: 38,
+                      fit: BoxFit.cover,
+                      placeholder: Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: isLow
+                              ? AppTheme.dangerBg
+                              : AppTheme.primaryLight,
                           borderRadius: BorderRadius.circular(10),
-                          child: MenuImage(
-                            imageUrl: menu.imageUrl,
-                            width: 38,
-                            height: 38,
-                            fit: BoxFit.cover,
-                            placeholder: Container(
-                              width: 38,
-                              height: 38,
-                              decoration: BoxDecoration(
-                                color: isLow
-                                    ? AppTheme.dangerBg
-                                    : AppTheme.primaryLight,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Icon(
-                                Icons.inventory_2_outlined,
-                                color:
-                                    isLow ? AppTheme.danger : AppTheme.textMain,
-                                size: 18,
-                              ),
-                            ),
-                          ),
-                        )
-                      : Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            color: isLow ? AppTheme.dangerBg : AppTheme.primaryLight,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Icon(
-                            Icons.inventory_2_outlined,
-                            color: isLow ? AppTheme.danger : AppTheme.textMain,
-                            size: 18,
-                          ),
                         ),
+                        child: Icon(
+                          Icons.inventory_2_outlined,
+                          color: isLow ? AppTheme.danger : AppTheme.textMain,
+                          size: 18,
+                        ),
+                      ),
+                    ),
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(

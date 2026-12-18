@@ -7,6 +7,7 @@ import '../../../core/models/menu_item_model.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/kg_widgets.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/utils/menu_asset_catalog.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/widgets/menu_image.dart';
@@ -184,6 +185,8 @@ class _MenuCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             child: MenuImage(
               imageUrl: item.imageUrl,
+              menuName: item.name,
+              category: item.category,
               width: 80,
               height: 80,
               fit: BoxFit.cover,
@@ -442,6 +445,10 @@ class _MenuFormSheetState extends State<_MenuFormSheet> {
         throw Exception('Modal HPP harus berupa angka valid.');
       }
 
+      final resolvedFallback = MenuAssetCatalog.matchAssetForMenu(
+        menuName: _nameCtrl.text.trim(),
+        category: _category,
+      );
       final menuProvider = context.read<MenuProvider>();
       final newItem = MenuItemModel(
         id: widget.item?.id ?? '',
@@ -452,7 +459,7 @@ class _MenuFormSheetState extends State<_MenuFormSheet> {
         description: _descCtrl.text.trim(),
         imageUrl: finalImageUrl.isNotEmpty
             ? finalImageUrl
-            : 'https://images.unsplash.com/photo-1541167760496-1628856ab772?w=500',
+            : (resolvedFallback ?? ''),
         available: _available,
       );
 
@@ -544,6 +551,7 @@ class _MenuFormSheetState extends State<_MenuFormSheet> {
                       label: 'Nama Menu',
                       controller: _nameCtrl,
                       hint: 'Kopi Susu Gula Aren',
+                      onChanged: (_) => setState(() {}),
                       validator: (v) =>
                           (v == null || v.trim().isEmpty) ? 'Nama wajib diisi' : null,
                     ),
@@ -672,12 +680,19 @@ class _MenuFormSheetState extends State<_MenuFormSheet> {
                                       fit: BoxFit.cover,
                                     )
                                   : (_imageCtrl.text.trim().isNotEmpty ||
-                                          _existingImageUrl.isNotEmpty)
+                                          _existingImageUrl.isNotEmpty ||
+                                          MenuAssetCatalog.matchAssetForMenu(
+                                                menuName: _nameCtrl.text,
+                                                category: _category,
+                                              ) !=
+                                              null)
                                       ? MenuImage(
                                           imageUrl:
                                               _imageCtrl.text.trim().isNotEmpty
                                                   ? _imageCtrl.text.trim()
                                                   : _existingImageUrl,
+                                          menuName: _nameCtrl.text,
+                                          category: _category,
                                           fit: BoxFit.cover,
                                           placeholder: const Center(
                                             child: Icon(
@@ -775,12 +790,134 @@ class _MenuFormSheetState extends State<_MenuFormSheet> {
                                   style: TextStyle(fontSize: 11, color: AppTheme.danger)),
                             ),
                           ],
+                          const SizedBox(height: 12),
+                          // Katalog Cup Resmi Jurnalku
+                          const Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              'Katalog Cup Jurnalku',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.textMain,
+                              ),
+                            ),
+                          ),
                           const SizedBox(height: 8),
+                          SizedBox(
+                            height: 86,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: MenuAssetCatalog.presets.length,
+                              separatorBuilder: (_, __) =>
+                                  const SizedBox(width: 10),
+                              itemBuilder: (ctx, i) {
+                                final preset = MenuAssetCatalog.presets[i];
+                                final currentResolved =
+                                    MenuAssetCatalog.resolveImageSource(
+                                  imageUrl: _imageCtrl.text.trim().isNotEmpty
+                                      ? _imageCtrl.text.trim()
+                                      : _existingImageUrl,
+                                  menuName: _nameCtrl.text,
+                                  category: _category,
+                                );
+                                final isPicked = _selectedImageBytes == null &&
+                                    currentResolved == preset.assetPath;
+                                return SmoothPressScale(
+                                  pressedScale: 0.94,
+                                  onTap: () {
+                                    setState(() {
+                                      _selectedImageFile = null;
+                                      _selectedImageBytes = null;
+                                      _existingImageUrl = preset.assetPath;
+                                      _imageCtrl.text = preset.assetPath;
+                                    });
+                                  },
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 200),
+                                    width: 78,
+                                    padding: const EdgeInsets.all(4),
+                                    decoration: BoxDecoration(
+                                      color: AppTheme.bgCard,
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: isPicked
+                                            ? AppTheme.yellowDark
+                                            : AppTheme.borderColor,
+                                        width: isPicked ? 2.0 : 1.0,
+                                      ),
+                                      boxShadow: isPicked
+                                          ? [
+                                              BoxShadow(
+                                                color: AppTheme.primary
+                                                    .withValues(alpha: 0.35),
+                                                blurRadius: 6,
+                                                offset: const Offset(0, 2),
+                                              ),
+                                            ]
+                                          : null,
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        Expanded(
+                                          child: Stack(
+                                            fit: StackFit.expand,
+                                            children: [
+                                              ClipRRect(
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                                child: Image.asset(
+                                                  preset.assetPath,
+                                                  fit: BoxFit.cover,
+                                                  cacheWidth: 160,
+                                                ),
+                                              ),
+                                              if (isPicked)
+                                                Positioned(
+                                                  top: 3,
+                                                  right: 3,
+                                                  child: Container(
+                                                    width: 16,
+                                                    height: 16,
+                                                    decoration: const BoxDecoration(
+                                                      color: AppTheme.primary,
+                                                      shape: BoxShape.circle,
+                                                    ),
+                                                    child: const Icon(
+                                                      Icons.check_rounded,
+                                                      size: 11,
+                                                      color: AppTheme.textMain,
+                                                    ),
+                                                  ),
+                                                ),
+                                            ],
+                                          ),
+                                        ),
+                                        const SizedBox(height: 3),
+                                        Text(
+                                          preset.label,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(
+                                            fontSize: 9.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppTheme.textMain,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                          const SizedBox(height: 10),
                           // Optional manual URL fallback
                           _FormField(
-                            label: 'Atau Masukkan URL Gambar Manual',
+                            label: 'Atau Masukkan URL / Path Gambar Manual',
                             controller: _imageCtrl,
-                            hint: 'https://images.unsplash.com/...',
+                            hint: 'assets/images/menus/... atau https://...',
                             keyboardType: TextInputType.url,
                             onChanged: (_) => setState(() {}),
                           ),

@@ -259,6 +259,8 @@ class _PenjualMenuTabState extends State<PenjualMenuTab> {
             borderRadius: BorderRadius.circular(12),
             child: MenuImage(
               imageUrl: item.imageUrl,
+              menuName: item.name,
+              category: item.category,
               width: 64,
               height: 64,
               fit: BoxFit.cover,
