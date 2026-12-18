@@ -215,9 +215,9 @@ class _SmoothSegmentedControlState<T> extends State<SmoothSegmentedControl<T>>
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: AppTheme.primary.withValues(alpha: 0.30),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
+                          color: AppTheme.primary.withValues(alpha: 0.22),
+                          blurRadius: 5,
+                          offset: const Offset(0, 1),
                         ),
                       ],
                     ),
@@ -485,9 +485,9 @@ class _SmoothCategoryBarState extends State<SmoothCategoryBar>
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: AppTheme.primary.withValues(alpha: 0.30),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
+                          color: AppTheme.primary.withValues(alpha: 0.22),
+                          blurRadius: 5,
+                          offset: const Offset(0, 1),
                         ),
                       ],
                     ),

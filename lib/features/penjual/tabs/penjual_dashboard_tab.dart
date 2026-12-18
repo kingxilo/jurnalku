@@ -619,8 +619,9 @@ class PenjualDashboardTab extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.78),
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppTheme.borderColor),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,

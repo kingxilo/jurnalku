@@ -519,7 +519,7 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
                       color: _searchFocusNode.hasFocus
                           ? AppTheme.textMain
                           : (_hasActiveFilters
-                              ? const Color(0xFF374151)
+                              ? AppTheme.yellowDark
                               : AppTheme.borderSearch),
                       width: _searchFocusNode.hasFocus ? 1.5 : 1.2,
                     ),
@@ -561,20 +561,24 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 10, vertical: 6),
                               decoration: BoxDecoration(
+                                gradient: _hasActiveFilters
+                                    ? AppTheme.yellowButtonGradient
+                                    : null,
                                 color: _hasActiveFilters
-                                    ? const Color(0xFF374151)
+                                    ? null
                                     : AppTheme.bgCardElevated,
                                 borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: AppTheme.borderColor),
+                                border: Border.all(
+                                  color: _hasActiveFilters
+                                      ? AppTheme.yellowDark
+                                      : AppTheme.borderColor,
+                                ),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.tune_rounded,
-                                      size: 14,
-                                      color: _hasActiveFilters
-                                          ? Colors.white
-                                          : AppTheme.textMain),
+                                  const Icon(Icons.tune_rounded,
+                                      size: 14, color: AppTheme.textMain),
                                   if (_hasActiveFilters) ...[
                                     const SizedBox(width: 4),
                                     Container(
@@ -922,26 +926,18 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
+                    runSpacing: 8,
                     children: ['Less Sugar (50%)', 'Normal (100%)', 'No Sugar (0%)']
                         .map((opt) {
                       final isSel = selectedSugar == opt;
-                      return ChoiceChip(
-                        label: Text(opt),
-                        selected: isSel,
-                        onSelected: (_) =>
-                            setModalState(() => selectedSugar = opt),
-                        selectedColor: AppTheme.primaryContainer,
-                        backgroundColor: AppTheme.bgCardElevated,
-                        labelStyle: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: isSel ? AppTheme.textMain : AppTheme.textMuted,
-                        ),
-                        side: BorderSide(
-                          color: isSel
-                              ? AppTheme.primary.withValues(alpha: 0.45)
-                              : AppTheme.borderColor,
-                        ),
+                      return SmoothFilterChip(
+                        label: opt,
+                        isSelected: isSel,
+                        fontSize: 11.5,
+                        icon: isSel ? Icons.check_rounded : null,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 13, vertical: 8),
+                        onTap: () => setModalState(() => selectedSugar = opt),
                       );
                     }).toList(),
                   ),
@@ -957,25 +953,18 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
+                    runSpacing: 8,
                     children: ['Normal Ice', 'Less Ice', 'Panas (Hot)']
                         .map((opt) {
                       final isSel = selectedIce == opt;
-                      return ChoiceChip(
-                        label: Text(opt),
-                        selected: isSel,
-                        onSelected: (_) => setModalState(() => selectedIce = opt),
-                        selectedColor: AppTheme.primaryContainer,
-                        backgroundColor: AppTheme.bgCardElevated,
-                        labelStyle: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: isSel ? AppTheme.textMain : AppTheme.textMuted,
-                        ),
-                        side: BorderSide(
-                          color: isSel
-                              ? AppTheme.primary.withValues(alpha: 0.45)
-                              : AppTheme.borderColor,
-                        ),
+                      return SmoothFilterChip(
+                        label: opt,
+                        isSelected: isSel,
+                        fontSize: 11.5,
+                        icon: isSel ? Icons.check_rounded : null,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 13, vertical: 8),
+                        onTap: () => setModalState(() => selectedIce = opt),
                       );
                     }).toList(),
                   ),
@@ -1801,107 +1790,40 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
 
                     const SizedBox(height: 16),
 
-                    // Payment Method selector (Default clean neutral styling)
-                    const Text('Metode Pembayaran:',
+                    // Payment Method selector (Smooth Spring Segmented Control)
+                    const Text('Metode Pembayaran',
                         style: TextStyle(
                             fontSize: 13,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w800,
                             color: AppTheme.textMain)),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () =>
-                                setCheckoutState(() => paymentMethod = 'QRIS'),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              decoration: BoxDecoration(
-                                color: paymentMethod == 'QRIS'
-                                    ? Colors.white
-                                    : AppTheme.bgCardElevated,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: paymentMethod == 'QRIS'
-                                      ? AppTheme.textMain
-                                      : AppTheme.borderColor,
-                                  width: paymentMethod == 'QRIS' ? 1.5 : 1,
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.qr_code_2_rounded,
-                                      size: 20,
-                                      color: paymentMethod == 'QRIS'
-                                          ? AppTheme.textMain
-                                          : AppTheme.textMuted),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    'QRIS',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 13,
-                                      color: paymentMethod == 'QRIS'
-                                          ? AppTheme.textMain
-                                          : AppTheme.textMuted,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
+                    const SizedBox(height: 10),
+                    SmoothSegmentedControl<String>(
+                      height: 48,
+                      borderRadius: 14,
+                      fontSize: 13.5,
+                      backgroundColor: AppTheme.bgCardElevated,
+                      selectedValue: paymentMethod,
+                      onChanged: (method) =>
+                          setCheckoutState(() => paymentMethod = method),
+                      options: const [
+                        SmoothSegmentOption(
+                          value: 'QRIS',
+                          label: 'QRIS',
+                          icon: Icons.qr_code_2_rounded,
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () =>
-                                setCheckoutState(() => paymentMethod = 'Tunai'),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              decoration: BoxDecoration(
-                                color: paymentMethod == 'Tunai'
-                                    ? Colors.white
-                                    : AppTheme.bgCardElevated,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: paymentMethod == 'Tunai'
-                                      ? AppTheme.textMain
-                                      : AppTheme.borderColor,
-                                  width: paymentMethod == 'Tunai' ? 1.5 : 1,
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.payments_outlined,
-                                      size: 20,
-                                      color: paymentMethod == 'Tunai'
-                                          ? AppTheme.textMain
-                                          : AppTheme.textMuted),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    'Tunai',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 13,
-                                      color: paymentMethod == 'Tunai'
-                                          ? AppTheme.textMain
-                                          : AppTheme.textMuted,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
+                        SmoothSegmentOption(
+                          value: 'Tunai',
+                          label: 'Tunai',
+                          icon: Icons.payments_outlined,
                         ),
                       ],
                     ),
 
                     const SizedBox(height: 20),
 
-                    // Submit Transaction Button (Anti double-tap & spinner langsung aktif)
-                    InkWell(
+                    // Submit Transaction Button (Brand Yellow CTA + Anti double-tap)
+                    SmoothPressScale(
+                      pressedScale: 0.96,
                       onTap: (isSubmitting || _isProcessing)
                           ? null
                           : () async {
@@ -1931,28 +1853,28 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
                                 setCheckoutState(() => isSubmitting = false);
                               }
                             },
-                      borderRadius: BorderRadius.circular(14),
                       child: Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        padding: const EdgeInsets.symmetric(vertical: 15),
                         decoration: BoxDecoration(
-                          color: AppTheme.success.withAlpha(20),
+                          gradient: AppTheme.yellowButtonGradient,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: AppTheme.success.withAlpha(70),
-                            width: 1.5,
+                            color: AppTheme.yellowDark,
+                            width: 1.2,
                           ),
+                          boxShadow: AppTheme.heroShadow,
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             if (isSubmitting || _isProcessing) ...[
                               const SizedBox(
-                                width: 16,
-                                height: 16,
+                                width: 17,
+                                height: 17,
                                 child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: AppTheme.success,
+                                  strokeWidth: 2.2,
+                                  color: AppTheme.textMain,
                                 ),
                               ),
                               const SizedBox(width: 8),
@@ -1961,19 +1883,19 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w800,
-                                  color: AppTheme.success,
+                                  color: AppTheme.textMain,
                                 ),
                               ),
                             ] else ...[
                               const Icon(Icons.check_circle_rounded,
-                                  size: 18, color: AppTheme.success),
+                                  size: 19, color: AppTheme.textMain),
                               const SizedBox(width: 8),
                               Text(
                                 'Bayar ${Formatters.currency(_cartTotal)}',
                                 style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppTheme.success,
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w900,
+                                  color: AppTheme.textMain,
                                 ),
                               ),
                             ],
@@ -2049,145 +1971,181 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
                           ),
                         ],
                       ),
-                      TextButton(
-                        onPressed: () {
+                      SmoothPressScale(
+                        pressedScale: 0.94,
+                        onTap: () {
                           setSheetState(() {
                             tempSort = 'default';
                             tempAvailableOnly = false;
                             tempPriceRange = 'all';
                           });
                         },
-                        child: const Text(
-                          'Reset',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: AppTheme.warmBrown,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: AppTheme.dangerBg,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: AppTheme.danger.withValues(alpha: 0.25),
+                            ),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.refresh_rounded,
+                                  size: 13, color: AppTheme.danger),
+                              SizedBox(width: 4),
+                              Text(
+                                'Reset',
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppTheme.danger,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
                     ],
                   ),
+                  const SizedBox(height: 8),
                   const Divider(color: AppTheme.borderColor),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
 
                   const Text('Ketersediaan Menu',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.textMain)),
+                      style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800,
+                          color: AppTheme.textMain)),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
+                    runSpacing: 8,
                     children: [
-                      ChoiceChip(
-                        label: const Text('Semua Menu'),
-                        selected: !tempAvailableOnly,
-                        onSelected: (_) => setSheetState(() => tempAvailableOnly = false),
-                        selectedColor: const Color(0xFF374151),
-                        checkmarkColor: Colors.white,
-                        backgroundColor: AppTheme.bgCardElevated,
-                        labelStyle: TextStyle(
-                          color: !tempAvailableOnly ? Colors.white : AppTheme.textMain,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        side: BorderSide(
-                          color: !tempAvailableOnly
-                              ? const Color(0xFF374151)
-                              : AppTheme.borderColor,
-                        ),
+                      SmoothFilterChip(
+                        label: 'Semua Menu',
+                        isSelected: !tempAvailableOnly,
+                        fontSize: 11.5,
+                        icon: !tempAvailableOnly ? Icons.check_rounded : null,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 9),
+                        onTap: () =>
+                            setSheetState(() => tempAvailableOnly = false),
                       ),
-                      ChoiceChip(
-                        label: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.check_circle_outline_rounded,
-                                size: 14,
-                                color: tempAvailableOnly
-                                    ? Colors.white
-                                    : AppTheme.textMuted),
-                            const SizedBox(width: 4),
-                            Text(
-                              'Hanya Menu Ready (Stok Tersedia)',
-                              style: TextStyle(
-                                color: tempAvailableOnly
-                                    ? Colors.white
-                                    : AppTheme.textMain,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                        selected: tempAvailableOnly,
-                        onSelected: (_) => setSheetState(() => tempAvailableOnly = true),
-                        selectedColor: const Color(0xFF374151),
-                        checkmarkColor: Colors.white,
-                        backgroundColor: AppTheme.bgCardElevated,
-                        side: BorderSide(
-                          color: tempAvailableOnly
-                              ? const Color(0xFF374151)
-                              : AppTheme.borderColor,
-                        ),
+                      SmoothFilterChip(
+                        label: 'Hanya Menu Ready (Stok Tersedia)',
+                        isSelected: tempAvailableOnly,
+                        fontSize: 11.5,
+                        icon: tempAvailableOnly
+                            ? Icons.check_rounded
+                            : Icons.check_circle_outline_rounded,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 9),
+                        onTap: () =>
+                            setSheetState(() => tempAvailableOnly = true),
                       ),
                     ],
                   ),
                   const SizedBox(height: 16),
 
                   const Text('Urutkan Berdasarkan',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.textMain)),
+                      style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800,
+                          color: AppTheme.textMain)),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      _buildSortChip('Default / Populer', tempSort == 'default', () => setSheetState(() => tempSort = 'default')),
-                      _buildSortChip('Harga: Termurah (Rp ↑)', tempSort == 'price_asc', () => setSheetState(() => tempSort = 'price_asc')),
-                      _buildSortChip('Harga: Tertinggi (Rp ↓)', tempSort == 'price_desc', () => setSheetState(() => tempSort = 'price_desc')),
-                      _buildSortChip('Nama: A - Z', tempSort == 'name_asc', () => setSheetState(() => tempSort = 'name_asc')),
-                      _buildSortChip('Nama: Z - A', tempSort == 'name_desc', () => setSheetState(() => tempSort = 'name_desc')),
+                      _buildSortChip('Default / Populer', tempSort == 'default',
+                          () => setSheetState(() => tempSort = 'default')),
+                      _buildSortChip(
+                          'Harga: Termurah (Rp ↑)',
+                          tempSort == 'price_asc',
+                          () => setSheetState(() => tempSort = 'price_asc')),
+                      _buildSortChip(
+                          'Harga: Tertinggi (Rp ↓)',
+                          tempSort == 'price_desc',
+                          () => setSheetState(() => tempSort = 'price_desc')),
+                      _buildSortChip('Nama: A - Z', tempSort == 'name_asc',
+                          () => setSheetState(() => tempSort = 'name_asc')),
+                      _buildSortChip('Nama: Z - A', tempSort == 'name_desc',
+                          () => setSheetState(() => tempSort = 'name_desc')),
                     ],
                   ),
                   const SizedBox(height: 16),
 
                   const Text('Rentang Harga',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.textMain)),
+                      style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800,
+                          color: AppTheme.textMain)),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      _buildSortChip('Semua Harga', tempPriceRange == 'all', () => setSheetState(() => tempPriceRange = 'all')),
-                      _buildSortChip('< Rp 15.000', tempPriceRange == 'under_15k', () => setSheetState(() => tempPriceRange = 'under_15k')),
-                      _buildSortChip('Rp 15.000 - Rp 25.000', tempPriceRange == '15k_25k', () => setSheetState(() => tempPriceRange = '15k_25k')),
-                      _buildSortChip('> Rp 25.000', tempPriceRange == 'above_25k', () => setSheetState(() => tempPriceRange = 'above_25k')),
+                      _buildSortChip('Semua Harga', tempPriceRange == 'all',
+                          () => setSheetState(() => tempPriceRange = 'all')),
+                      _buildSortChip(
+                          '< Rp 15.000',
+                          tempPriceRange == 'under_15k',
+                          () =>
+                              setSheetState(() => tempPriceRange = 'under_15k')),
+                      _buildSortChip(
+                          'Rp 15.000 - Rp 25.000',
+                          tempPriceRange == '15k_25k',
+                          () =>
+                              setSheetState(() => tempPriceRange = '15k_25k')),
+                      _buildSortChip(
+                          '> Rp 25.000',
+                          tempPriceRange == 'above_25k',
+                          () =>
+                              setSheetState(() => tempPriceRange = 'above_25k')),
                     ],
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 22),
 
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.primary,
-                        foregroundColor: AppTheme.textMain,
-                        elevation: 1,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          _sortBy = tempSort;
-                          _filterAvailableOnly = tempAvailableOnly;
-                          _priceRange = tempPriceRange;
-                        });
-                        Navigator.pop(ctx);
-                      },
-                      child: const Text(
-                        'Terapkan Filter',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          color: AppTheme.textMain,
+                  SmoothPressScale(
+                    pressedScale: 0.96,
+                    onTap: () {
+                      setState(() {
+                        _sortBy = tempSort;
+                        _filterAvailableOnly = tempAvailableOnly;
+                        _priceRange = tempPriceRange;
+                      });
+                      Navigator.pop(ctx);
+                    },
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      decoration: BoxDecoration(
+                        gradient: AppTheme.yellowButtonGradient,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: AppTheme.yellowDark,
+                          width: 1.2,
                         ),
+                        boxShadow: AppTheme.heroShadow,
+                      ),
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.check_rounded,
+                              size: 18, color: AppTheme.textMain),
+                          SizedBox(width: 6),
+                          Text(
+                            'Terapkan Filter',
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w900,
+                              color: AppTheme.textMain,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -2202,23 +2160,13 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
   }
 
   Widget _buildSortChip(String label, bool selected, VoidCallback onTap) {
-    return ChoiceChip(
-      label: Text(label),
-      selected: selected,
-      onSelected: (_) => onTap(),
-      selectedColor: const Color(0xFF374151),
-      checkmarkColor: Colors.white,
-      backgroundColor: AppTheme.bgCardElevated,
-      labelStyle: TextStyle(
-        fontSize: 11,
-        fontWeight: FontWeight.w600,
-        color: selected ? Colors.white : AppTheme.textMain,
-      ),
-      side: BorderSide(
-        color: selected
-            ? const Color(0xFF374151)
-            : AppTheme.borderColor,
-      ),
+    return SmoothFilterChip(
+      label: label,
+      isSelected: selected,
+      fontSize: 11.5,
+      icon: selected ? Icons.check_rounded : null,
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+      onTap: onTap,
     );
   }
 

@@ -129,20 +129,28 @@ class _PenjualHistoryTabState extends State<PenjualHistoryTab> {
                 ),
                 const SizedBox(height: 14),
 
-                // Filter Buttons (Morphing Spring Pill Bar)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: SmoothCategoryBar(
-                    categories: const ['Semua', 'QRIS', 'Tunai'],
-                    selectedCategory: _selectedPaymentMethod,
-                    onSelected: (method) =>
-                        setState(() => _selectedPaymentMethod = method),
-                    outerPadding: EdgeInsets.zero,
-                    height: 40,
-                    fontSize: 11,
-                    chipPadding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 6),
-                  ),
+                // Filter Buttons (Full-Width Symmetrical Spring Segmented Control)
+                SmoothSegmentedControl<String>(
+                  height: 40,
+                  borderRadius: 14,
+                  fontSize: 12,
+                  backgroundColor: Colors.white,
+                  selectedValue: _selectedPaymentMethod,
+                  onChanged: (method) =>
+                      setState(() => _selectedPaymentMethod = method),
+                  options: const [
+                    SmoothSegmentOption(value: 'Semua', label: 'Semua'),
+                    SmoothSegmentOption(
+                      value: 'QRIS',
+                      label: 'QRIS',
+                      icon: Icons.qr_code_2_rounded,
+                    ),
+                    SmoothSegmentOption(
+                      value: 'Tunai',
+                      label: 'Tunai',
+                      icon: Icons.payments_outlined,
+                    ),
+                  ],
                 ),
               ],
             ),
