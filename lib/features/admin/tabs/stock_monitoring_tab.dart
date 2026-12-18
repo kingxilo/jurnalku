@@ -111,14 +111,18 @@ class _WarehouseStockViewState extends State<_WarehouseStockView> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 100),
       children: [
-        // Pending Refill Requests Alert at the top of warehouse
+        // Pending Refill Requests Alert at the top of warehouse (Warm Amber Card)
         if (pendingRequests.isNotEmpty) ...[
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: AppTheme.bgCard,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppTheme.warning.withValues(alpha: 0.4)),
+              color: const Color(0xFFFFFBEB),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: AppTheme.warning.withValues(alpha: 0.45),
+                width: 1.2,
+              ),
+              boxShadow: AppTheme.cardShadow,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -367,10 +371,17 @@ class _WarehouseStockViewState extends State<_WarehouseStockView> {
                               fontWeight: FontWeight.w700,
                               color: AppTheme.textMain),
                         ),
+                        const SizedBox(height: 2),
                         Text(
                           menu.category,
                           style: const TextStyle(
                               fontSize: 11, color: AppTheme.textDim),
+                        ),
+                        const SizedBox(height: 7),
+                        KGStockLevelBar(
+                          qty: qty,
+                          maxReference: 100,
+                          lowThreshold: 20,
                         ),
                       ],
                     ),

@@ -66,14 +66,26 @@ class _AdminShellState extends State<AdminShell> {
       backgroundColor: AppTheme.bgMain,
       appBar: AppBar(
         backgroundColor: AppTheme.bgSidebar,
-        toolbarHeight: 60,
+        toolbarHeight: 66,
         title: Row(
           children: [
-            const CoffeeCupBadge(size: 38, cupSize: 22),
+            AppLogo(
+              size: 42,
+              borderRadius: 12,
+              border: Border.all(color: Colors.white, width: 2.2),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.10),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
                     'Jurnalku Coffee Bikes',
@@ -86,14 +98,23 @@ class _AdminShellState extends State<AdminShell> {
                       letterSpacing: -0.3,
                     ),
                   ),
-                  Text(
-                    user?.name ?? 'Admin',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: Colors.black87,
-                      fontWeight: FontWeight.w600,
+                  const SizedBox(height: 2),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.78),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      user?.name ?? 'Admin',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 10.5,
+                        color: AppTheme.textMain,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],
@@ -102,12 +123,29 @@ class _AdminShellState extends State<AdminShell> {
           ],
         ),
         actions: [
-          IconButton(
-            onPressed: () => _confirmLogout(context),
-            icon: const Icon(Icons.logout_rounded, size: 20, color: Colors.black),
-            tooltip: 'Keluar',
+          Padding(
+            padding: const EdgeInsets.only(right: 10),
+            child: SmoothPressScale(
+              pressedScale: 0.90,
+              onTap: () => _confirmLogout(context),
+              child: Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.55),
+                  borderRadius: BorderRadius.circular(11),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.8),
+                  ),
+                ),
+                child: const Icon(
+                  Icons.logout_rounded,
+                  size: 19,
+                  color: AppTheme.textMain,
+                ),
+              ),
+            ),
           ),
-          const SizedBox(width: 8),
         ],
       ),
       body: SmoothTabView(

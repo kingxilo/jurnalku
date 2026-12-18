@@ -504,25 +504,31 @@ class PenjualDashboardTab extends StatelessWidget {
     final location = cart?.location ?? 'Hubungi Admin untuk menugaskan gerobak';
     final isOnline = cart != null && (cart.isOnline as bool);
 
-    return KGCard(
+    return KGBrandHeroCard(
       padding: const EdgeInsets.all(16),
-      color: AppTheme.bgCardElevated,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(7),
+                padding: const EdgeInsets.all(9),
                 decoration: BoxDecoration(
-                  color: AppTheme.bgCard,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppTheme.borderColor),
+                  color: Colors.white.withValues(alpha: 0.92),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.white),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.05),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
                 ),
                 child: const Icon(Icons.shopping_cart_rounded,
                     color: AppTheme.textMain, size: 20),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -530,16 +536,16 @@ class PenjualDashboardTab extends StatelessWidget {
                     Text(
                       cartName,
                       style: const TextStyle(
-                        fontSize: 15,
+                        fontSize: 16,
                         fontWeight: FontWeight.w800,
                         color: AppTheme.textMain,
                       ),
                     ),
-                    const SizedBox(height: 1),
+                    const SizedBox(height: 2),
                     Row(
                       children: [
                         const Icon(Icons.location_on_outlined,
-                            size: 12, color: AppTheme.textMuted),
+                            size: 12, color: AppTheme.blackSoft),
                         const SizedBox(width: 3),
                         Expanded(
                           child: Text(
@@ -547,8 +553,9 @@ class PenjualDashboardTab extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontSize: 11,
-                              color: AppTheme.textMuted,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppTheme.blackSoft,
                             ),
                           ),
                         ),
@@ -560,28 +567,29 @@ class PenjualDashboardTab extends StatelessWidget {
               Tooltip(
                 message: 'Status buka/tutup gerobak dikelola oleh Admin',
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: cart == null
-                        ? AppTheme.warningBg
-                        : (isOnline ? AppTheme.successBg : AppTheme.dangerBg),
-                    borderRadius: BorderRadius.circular(8),
+                    color: Colors.white.withValues(alpha: 0.92),
+                    borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: cart == null
-                          ? AppTheme.warning.withValues(alpha: 0.3)
+                          ? AppTheme.warning.withValues(alpha: 0.45)
                           : (isOnline
-                              ? AppTheme.success.withValues(alpha: 0.35)
-                              : AppTheme.danger.withValues(alpha: 0.35)),
+                              ? AppTheme.success.withValues(alpha: 0.45)
+                              : AppTheme.danger.withValues(alpha: 0.45)),
                     ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(Icons.circle,
-                          size: 6,
+                          size: 7,
                           color: cart == null
                               ? AppTheme.warning
-                              : (isOnline ? AppTheme.success : AppTheme.danger)),
+                              : (isOnline
+                                  ? AppTheme.success
+                                  : AppTheme.danger)),
                       const SizedBox(width: 5),
                       Text(
                         cart == null
@@ -589,10 +597,12 @@ class PenjualDashboardTab extends StatelessWidget {
                             : (isOnline ? 'Buka' : 'Tutup'),
                         style: TextStyle(
                           fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
                           color: cart == null
                               ? AppTheme.warning
-                              : (isOnline ? AppTheme.success : AppTheme.danger),
+                              : (isOnline
+                                  ? AppTheme.success
+                                  : AppTheme.danger),
                         ),
                       ),
                     ],
@@ -601,24 +611,63 @@ class PenjualDashboardTab extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Row(
-            mainAxisAlignment: MainAxisAlignment.end,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              InkWell(
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.78),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.person_outline_rounded,
+                        size: 13, color: AppTheme.textMain),
+                    const SizedBox(width: 5),
+                    Text(
+                      sellerName,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.textMain,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SmoothPressScale(
+                pressedScale: 0.94,
                 onTap: () => _showChangeCartModal(context, cart?.id),
-                borderRadius: BorderRadius.circular(6),
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                  child: Row(
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppTheme.borderColor),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.05),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.swap_horiz_rounded, size: 14, color: AppTheme.textMain),
+                      Icon(Icons.swap_horiz_rounded,
+                          size: 14, color: AppTheme.textMain),
                       SizedBox(width: 4),
                       Text(
-                        'Ganti',
+                        'Ganti Gerobak',
                         style: TextStyle(
                           fontSize: 11,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
                           color: AppTheme.textMain,
                         ),
                       ),

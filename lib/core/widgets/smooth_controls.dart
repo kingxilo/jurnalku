@@ -167,7 +167,13 @@ class _SmoothSegmentedControlState<T> extends State<SmoothSegmentedControl<T>>
         color: widget.backgroundColor ?? AppTheme.bgCard,
         borderRadius: BorderRadius.circular(widget.borderRadius),
         border: Border.all(color: AppTheme.borderColor),
-        boxShadow: widget.containerShadow,
+        boxShadow: widget.containerShadow ?? const [
+          BoxShadow(
+            color: Color.fromRGBO(28, 25, 23, 0.03),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
       ),
       child: SizedBox(
         height: widget.height,

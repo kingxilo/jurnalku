@@ -169,100 +169,146 @@ class _LoginScreenState extends State<LoginScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: AppTheme.authBgGradient,
-        ),
-        child: SafeArea(
-          child: Stack(
-            children: [
-              // Ambient Decorative Glow for attractive modern aesthetic
-              Positioned(
-                top: -60,
-                right: -60,
-                child: Container(
-                  width: 220,
-                  height: 220,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppTheme.primary.withValues(alpha: 0.35),
+      backgroundColor: AppTheme.bgMain,
+      body: Stack(
+        children: [
+          // Top Curved Vibrant Yellow Hero Backdrop (Matches v2 Mockup)
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 315,
+            child: ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(38),
+              ),
+              child: Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Color(0xFFFAFD16),
+                      Color(0xFFFFF56E),
+                    ],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
                   ),
                 ),
-              ),
-              Positioned(
-                bottom: 40,
-                left: -50,
-                child: Container(
-                  width: 180,
-                  height: 180,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppTheme.yellowSoft.withValues(alpha: 0.5),
-                  ),
+                child: Stack(
+                  children: [
+                    Positioned(
+                      top: -45,
+                      right: -35,
+                      child: Container(
+                        width: 170,
+                        height: 170,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.28),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      bottom: -30,
+                      left: -40,
+                      child: Container(
+                        width: 145,
+                        height: 145,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.22),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      top: 72,
+                      left: 28,
+                      child: Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.24),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
+            ),
+          ),
 
-              Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-                  child: FadeTransition(
-                    opacity: _fadeAnim,
-                    child: SlideTransition(
-                      position: _slideAnim,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 420),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            // ── Brand Header (Logo Gambar Resmi Jurnalku) ──
-                            Center(
-                              child: Column(
-                                children: [
-                                  const AppLogo(
-                                    size: 82,
-                                    borderRadius: 24,
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                child: FadeTransition(
+                  opacity: _fadeAnim,
+                  child: SlideTransition(
+                    position: _slideAnim,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 420),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // ── Brand Header (Logo Gambar Resmi Jurnalku berbingkai putih) ──
+                          Center(
+                            child: Column(
+                              children: [
+                                AppLogo(
+                                  size: 90,
+                                  borderRadius: 24,
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 3,
                                   ),
-                                  const SizedBox(height: 16),
-                                  Text(
-                                    'Jurnalku',
-                                    style: AppTheme.brandTitle(
-                                      fontSize: 30,
-                                      fontWeight: FontWeight.w900,
-                                      color: AppTheme.textMain,
-                                      letterSpacing: -0.5,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color:
+                                          Colors.black.withValues(alpha: 0.10),
+                                      blurRadius: 18,
+                                      offset: const Offset(0, 6),
                                     ),
+                                  ],
+                                ),
+                                const SizedBox(height: 14),
+                                Text(
+                                  'Jurnalku',
+                                  style: AppTheme.brandTitle(
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.w900,
+                                    color: AppTheme.textMain,
+                                    letterSpacing: -0.5,
                                   ),
-                                  const SizedBox(height: 4),
-                                  const Text(
-                                    'Coffee Bikes • Sistem Manajemen & POS',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppTheme.textMuted,
-                                    ),
+                                ),
+                                const SizedBox(height: 3),
+                                const Text(
+                                  'Coffee Bikes • Sistem Manajemen & POS',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppTheme.blackSoft,
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
+                          ),
 
-                            const SizedBox(height: 28),
+                          const SizedBox(height: 22),
 
-                            // ── 2 Role Tab Switcher: Admin / Penjual (Sliding Pill) ──
-                            SmoothSegmentedControl<String>(
-                              height: 42,
-                              borderRadius: 14,
-                              fontSize: 13,
-                              backgroundColor: Colors.white,
-                              containerShadow: AppTheme.cardShadow,
-                              selectedValue: _selectedRole,
-                              onChanged: (val) =>
-                                  setState(() => _selectedRole = val),
-                              options: const [
-                                SmoothSegmentOption(
+                          // ── 2 Role Tab Switcher: Admin / Penjual (Sliding Pill) ──
+                          SmoothSegmentedControl<String>(
+                            height: 44,
+                            borderRadius: 16,
+                            fontSize: 13,
+                            backgroundColor: Colors.white,
+                            containerShadow: AppTheme.cardShadow,
+                            selectedValue: _selectedRole,
+                            onChanged: (val) =>
+                                setState(() => _selectedRole = val),
+                            options: const [
+                              SmoothSegmentOption(
                                   value: 'admin',
                                   label: 'Admin',
                                 ),
@@ -468,10 +514,9 @@ class _LoginScreenState extends State<LoginScreen>
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-      ),
-    );
+      );
   }
 }

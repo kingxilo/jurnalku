@@ -16,16 +16,16 @@ class AppTheme {
   static const Color blackMedium = Color(0xFF1E242B);
   static const Color blackSoft = Color(0xFF374151);
 
-  // Backgrounds (Putih & Abu-abu Sesuai Request)
-  static const Color bgMain = Color(0xFFF8FAFC); // Abu-abu Terang / Putih Grey Scaffold
+  // Backgrounds (Warm Cream Ivory & Putih Bersih - Terang, Hangat & Tidak Polos)
+  static const Color bgMain = Color(0xFFFAF8F2); // Warm Ivory Cream Scaffold
   static const Color bgCard = Color(0xFFFFFFFF); // Putih Bersih Cards
-  static const Color bgCardElevated = Color(0xFFF1F5F9); // Abu-abu Halus Surface
+  static const Color bgCardElevated = Color(0xFFF3F0E6); // Warm Soft Cream Surface
   static const Color bgSidebar = Color(0xFFFAFD16); // Kuning Identik Brand (#FAFD16)
 
   // Inputs & Search (Bersih & Solid)
   static const Color bgInput = Color(0xFFFFFFFF); // Putih Bersih Input
   static const Color bgSearch = Color(0xFFFFFFFF); // Putih Bersih Search
-  static const Color borderSearch = Color(0xFFE2E8F0); // Abu-abu Border Search
+  static const Color borderSearch = Color(0xFFE7E2D5); // Warm Border Search
 
   // Primary Theme Tokens (Yellow Brand #FAFD16)
   static const Color primary = Color(0xFFFAFD16); // Kuning Brand Logo Utama
@@ -61,7 +61,8 @@ class AppTheme {
   static const Color textMuted = Color(0xFF4B5563); // Abu-abu Gelap Terbaca (Subtitle)
   static const Color textDim = Color(0xFF6B7280); // Abu-abu Netral (Hint / Placeholder)
   static const Color textAccent = Color(0xFF000000); // Solid Black
-  static const Color borderColor = Color(0xFFE2E8F0); // Abu-abu Border
+  static const Color borderColor = Color(0xFFEAE5D9); // Warm Soft Border
+  static const Color heroYellowBorder = Color(0xFFE5DF54); // Golden Border Hero Card
 
   // ─── Yellow Gradients (Modern & Elegant for Auth/Hero/Badges) ─────
   static const LinearGradient yellowGradient = LinearGradient(
@@ -93,25 +94,55 @@ class AppTheme {
     end: Alignment.bottomRight,
   );
 
-  /// Gradient Menarik Khusus Halaman Login & Sign In (Kuning Terang Logo ke Cream & Putih Abu-abu)
+  /// Gradient Hero Terang (Kuning Brand -> Buttercream Lembut, tanpa blok hitam)
+  static const LinearGradient heroYellowCreamGradient = LinearGradient(
+    colors: [
+      Color(0xFFFAFD16),
+      Color(0xFFFFF678),
+      Color(0xFFFFFCE0),
+    ],
+    stops: [0.0, 0.55, 1.0],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  /// Gradient Menarik Khusus Halaman Login & Sign In (Kuning Terang Logo ke Cream & Warm Ivory)
   static const LinearGradient authBgGradient = LinearGradient(
     colors: [
       Color(0xFFFAFD16), // Kuning Logo #FAFD16 Terang di Bagian Atas
       Color(0xFFFFF566), // Transisi Kuning Cerah Menarik
-      Color(0xFFFFFDE0), // Cream Lembut
-      Color(0xFFF8FAFC), // Putih Abu-abu Bersih di Bagian Bawah
+      Color(0xFFFFFDE6), // Cream Lembut
+      Color(0xFFFAF8F2), // Warm Ivory Bersih di Bagian Bawah
     ],
     stops: [0.0, 0.28, 0.65, 1.0],
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
   );
 
-  // ─── Shadows (Subtle & Soft) ──────────────────────────────────
+  // ─── Shadows (Warm, Soft & Layered) ───────────────────────────
   static List<BoxShadow> get cardShadow => [
         const BoxShadow(
-          color: Color.fromRGBO(0, 0, 0, 0.05),
-          blurRadius: 12,
-          offset: Offset(0, 3),
+          color: Color.fromRGBO(28, 25, 23, 0.045),
+          blurRadius: 14,
+          offset: Offset(0, 4),
+        ),
+        const BoxShadow(
+          color: Color.fromRGBO(28, 25, 23, 0.02),
+          blurRadius: 4,
+          offset: Offset(0, 1),
+        ),
+      ];
+
+  static List<BoxShadow> get heroShadow => [
+        BoxShadow(
+          color: const Color(0xFFE6E800).withValues(alpha: 0.28),
+          blurRadius: 18,
+          offset: const Offset(0, 6),
+        ),
+        const BoxShadow(
+          color: Color.fromRGBO(28, 25, 23, 0.05),
+          blurRadius: 10,
+          offset: Offset(0, 2),
         ),
       ];
 
@@ -365,23 +396,23 @@ class AppTheme {
           filled: true,
           fillColor: bgInput,
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
             borderSide: const BorderSide(color: borderSearch),
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
             borderSide: const BorderSide(color: borderSearch),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
             borderSide: const BorderSide(color: textMain, width: 1.5),
           ),
           errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
             borderSide: const BorderSide(color: danger),
           ),
           focusedErrorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
             borderSide: const BorderSide(color: danger, width: 1.5),
           ),
           contentPadding: const EdgeInsets.symmetric(

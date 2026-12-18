@@ -80,14 +80,15 @@ class _SmoothBottomNavBarState extends State<SmoothBottomNavBar>
     final safeIndex = _safeIndex;
 
     return Container(
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: Colors.white,
-        border: const Border(top: BorderSide(color: AppTheme.borderColor)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        border: Border(top: BorderSide(color: AppTheme.borderColor)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 12,
-            offset: const Offset(0, -3),
+            color: Color.fromRGBO(28, 25, 23, 0.07),
+            blurRadius: 16,
+            offset: Offset(0, -4),
           ),
         ],
       ),

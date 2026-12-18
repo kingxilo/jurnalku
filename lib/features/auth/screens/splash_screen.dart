@@ -280,14 +280,18 @@ class _SplashScreenState extends State<SplashScreen>
                           ),
                         ),
 
-                        // Main Official App Logo
+                        // Main Official App Logo (berbingkai putih bersih)
                         Opacity(
                           opacity: _iconOpacity.value,
                           child: Transform.scale(
                             scale: _iconScale.value,
-                            child: const AppLogo(
-                              size: 96,
+                            child: AppLogo(
+                              size: 98,
                               borderRadius: 28,
+                              border: Border.all(
+                                color: Colors.white,
+                                width: 3.5,
+                              ),
                             ),
                           ),
                         ),

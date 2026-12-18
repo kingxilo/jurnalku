@@ -135,18 +135,12 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
               ),
             ),
 
-            // ─── Overview Banner ─────────────────────────────────────
+            // ─── Overview Banner (Luminous Yellow-to-Cream Hero Card) ──
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                child: Container(
+                child: KGBrandHeroCard(
                   padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    color: AppTheme.bgCard,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppTheme.borderColor),
-                    boxShadow: AppTheme.cardShadow,
-                  ),
                   child: Row(
                     children: [
                       Expanded(
@@ -162,8 +156,8 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
                                   'Total Omzet $periodLabel',
                                   style: const TextStyle(
                                     fontSize: 12,
-                                    color: AppTheme.textMuted,
-                                    fontWeight: FontWeight.w500,
+                                    color: AppTheme.blackSoft,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ),
@@ -189,15 +183,15 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
                                 child: Text(
                                   Formatters.rupiah(omzet),
                                   style: GoogleFonts.outfit(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.w800,
+                                    fontSize: 26,
+                                    fontWeight: FontWeight.w900,
                                     color: AppTheme.textMain,
                                     letterSpacing: -0.6,
                                   ),
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 10),
+                            const SizedBox(height: 12),
                             Wrap(
                               spacing: 8,
                               runSpacing: 6,
@@ -214,18 +208,27 @@ class _AdminDashboardTabState extends State<AdminDashboardTab> {
                         ),
                       ),
                       Container(
-                        width: 52,
-                        height: 52,
+                        width: 54,
+                        height: 54,
                         decoration: BoxDecoration(
-                          color: AppTheme.successBg,
-                          borderRadius: BorderRadius.circular(14),
+                          color: Colors.white.withValues(alpha: 0.9),
+                          borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                              color: AppTheme.success.withValues(alpha: 0.35)),
+                            color: AppTheme.success.withValues(alpha: 0.35),
+                            width: 1.2,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.05),
+                              blurRadius: 10,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
                         ),
                         child: const Center(
                           child: Icon(
-                            Icons.payments_rounded,
-                            size: 28,
+                            Icons.account_balance_wallet_rounded,
+                            size: 27,
                             color: AppTheme.success,
                           ),
                         ),
@@ -1107,23 +1110,23 @@ class _OverviewChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: AppTheme.bgCard,
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: AppTheme.borderColor),
+        color: Colors.white.withValues(alpha: 0.88),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.white),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 12, color: AppTheme.textMuted),
-          const SizedBox(width: 4),
+          Icon(icon, size: 12, color: AppTheme.textMain),
+          const SizedBox(width: 5),
           Text(
             label,
             style: const TextStyle(
               fontSize: 11,
-              fontWeight: FontWeight.w500,
-              color: AppTheme.textMuted,
+              fontWeight: FontWeight.w700,
+              color: AppTheme.textMain,
             ),
           ),
         ],

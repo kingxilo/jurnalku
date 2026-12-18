@@ -306,7 +306,7 @@ class _SalesReportChartsCardState extends State<SalesReportChartsCard> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppTheme.bgCard,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppTheme.borderColor),
         boxShadow: AppTheme.cardShadow,
       ),
@@ -534,10 +534,14 @@ class _SalesReportChartsCardState extends State<SalesReportChartsCard> {
               lineTouchData: LineTouchData(
                 handleBuiltInTouches: true,
                 touchTooltipData: LineTouchTooltipData(
-                  getTooltipColor: (_) => AppTheme.blackMedium,
-                  tooltipRoundedRadius: 10,
+                  getTooltipColor: (_) => Colors.white,
+                  tooltipBorder: const BorderSide(
+                    color: AppTheme.yellowDark,
+                    width: 1.3,
+                  ),
+                  tooltipRoundedRadius: 12,
                   tooltipPadding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   getTooltipItems: (touchedSpots) {
                     return touchedSpots.map((spot) {
                       final idx = spot.x.round().clamp(0, buckets.length - 1);
@@ -545,7 +549,7 @@ class _SalesReportChartsCardState extends State<SalesReportChartsCard> {
                       return LineTooltipItem(
                         '${b.fullLabel}\n',
                         const TextStyle(
-                          color: Colors.white70,
+                          color: AppTheme.textMuted,
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
                         ),
@@ -553,17 +557,17 @@ class _SalesReportChartsCardState extends State<SalesReportChartsCard> {
                           TextSpan(
                             text: '${Formatters.rupiah(b.amount)}\n',
                             style: const TextStyle(
-                              color: AppTheme.primary,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
+                              color: AppTheme.textMain,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w900,
                             ),
                           ),
                           TextSpan(
                             text: '${b.orderCount} pesanan • ${b.cupCount} cup',
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: AppTheme.textDim,
                               fontSize: 10,
-                              fontWeight: FontWeight.w500,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],

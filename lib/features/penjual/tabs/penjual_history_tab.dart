@@ -59,10 +59,13 @@ class _PenjualHistoryTabState extends State<PenjualHistoryTab> {
                       child: Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: AppTheme.bgCard,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: AppTheme.borderColor),
-                          boxShadow: AppTheme.cardShadow,
+                          gradient: AppTheme.heroYellowCreamGradient,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: AppTheme.heroYellowBorder,
+                            width: 1.1,
+                          ),
+                          boxShadow: AppTheme.heroShadow,
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,8 +74,8 @@ class _PenjualHistoryTabState extends State<PenjualHistoryTab> {
                               'Omzet Hari Ini',
                               style: TextStyle(
                                 fontSize: 11,
-                                color: AppTheme.textMuted,
-                                fontWeight: FontWeight.w500,
+                                color: AppTheme.blackSoft,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -80,7 +83,7 @@ class _PenjualHistoryTabState extends State<PenjualHistoryTab> {
                               Formatters.currency(totalOmzet),
                               style: GoogleFonts.outfit(
                                 fontSize: 18,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w900,
                                 color: AppTheme.textMain,
                               ),
                             ),

@@ -29,7 +29,7 @@ class KGCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = borderRadius ?? BorderRadius.circular(16);
+    final radius = borderRadius ?? BorderRadius.circular(18);
     final resolvedPadding = padding ?? const EdgeInsets.all(16);
 
     final decoration = BoxDecoration(
@@ -398,11 +398,14 @@ class KGStatCard extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 42,
-            height: 42,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
               color: iconBg,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(13),
+              border: Border.all(
+                color: iconColor.withValues(alpha: 0.16),
+              ),
             ),
             child: customIcon ??
                 Icon(icon ?? Icons.analytics_outlined,
@@ -492,35 +495,58 @@ class KGSectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(
-          child: Column(
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.textMain,
-                  letterSpacing: -0.2,
-                ),
-              ),
-              if (subtitle != null) ...[
-                const SizedBox(height: 2),
-                Text(
-                  subtitle!,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppTheme.textMuted,
+              Container(
+                width: 4,
+                height: 19,
+                margin: const EdgeInsets.only(top: 2, right: 9),
+                decoration: BoxDecoration(
+                  gradient: AppTheme.yellowButtonGradient,
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(
+                    color: AppTheme.yellowDark.withValues(alpha: 0.6),
+                    width: 0.5,
                   ),
                 ),
-              ],
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: AppTheme.textMain,
+                        letterSpacing: -0.25,
+                      ),
+                    ),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle!,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppTheme.textMuted,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ],
           ),
         ),
-        if (trailing != null) trailing!,
+        if (trailing != null) ...[
+          const SizedBox(width: 8),
+          trailing!,
+        ],
       ],
     );
   }
@@ -613,6 +639,121 @@ class KGShimmerBox extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppTheme.bgCardElevated,
         borderRadius: BorderRadius.circular(borderRadius),
+      ),
+    );
+  }
+}
+
+// ─── Luminous Yellow-to-Cream Brand Hero Card ────────────────────────────────
+class KGBrandHeroCard extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final double borderRadius;
+
+  const KGBrandHeroCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(18),
+    this.borderRadius = 20,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: AppTheme.heroYellowCreamGradient,
+        borderRadius: BorderRadius.circular(borderRadius),
+        border: Border.all(
+          color: AppTheme.heroYellowBorder,
+          width: 1.2,
+        ),
+        boxShadow: AppTheme.heroShadow,
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(borderRadius - 1),
+        child: Stack(
+          children: [
+            Positioned(
+              top: -36,
+              right: -28,
+              child: Container(
+                width: 132,
+                height: 132,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white.withValues(alpha: 0.36),
+                ),
+              ),
+            ),
+            Positioned(
+              bottom: -44,
+              right: 48,
+              child: Container(
+                width: 96,
+                height: 96,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white.withValues(alpha: 0.24),
+                ),
+              ),
+            ),
+            Padding(
+              padding: padding,
+              child: child,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ─── Visual Horizontal Stock Level Progress Bar ──────────────────────────────
+class KGStockLevelBar extends StatelessWidget {
+  final int qty;
+  final int maxReference;
+  final int lowThreshold;
+
+  const KGStockLevelBar({
+    super.key,
+    required this.qty,
+    this.maxReference = 100,
+    this.lowThreshold = 20,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final safeMax = maxReference <= 0 ? 100 : maxReference;
+    final ratio = (qty / safeMax).clamp(0.0, 1.0);
+    final Color barColor = qty <= 0
+        ? AppTheme.danger
+        : (qty < lowThreshold
+            ? (qty < 10 ? AppTheme.danger : AppTheme.warning)
+            : AppTheme.success);
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(6),
+      child: Container(
+        height: 7,
+        width: double.infinity,
+        color: AppTheme.bgCardElevated,
+        child: TweenAnimationBuilder<double>(
+          tween: Tween<double>(end: qty > 0 ? ratio.clamp(0.05, 1.0) : 0.0),
+          duration: const Duration(milliseconds: 360),
+          curve: Curves.easeOutCubic,
+          builder: (context, value, _) {
+            return FractionallySizedBox(
+              alignment: Alignment.centerLeft,
+              widthFactor: value,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: barColor,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+              ),
+            );
+          },
+        ),
       ),
     );
   }

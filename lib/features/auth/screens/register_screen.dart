@@ -159,7 +159,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppTheme.bgMain,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -171,82 +171,115 @@ class _RegisterScreenState extends State<RegisterScreen> {
           tooltip: 'Kembali',
         ),
       ),
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: AppTheme.authBgGradient,
-        ),
-        child: SafeArea(
-          child: Stack(
-            children: [
-              // Ambient Decorative Glow
-              Positioned(
-                top: -60,
-                right: -60,
-                child: Container(
-                  width: 220,
-                  height: 220,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppTheme.primary.withValues(alpha: 0.35),
+      body: Stack(
+        children: [
+          // Top Curved Vibrant Yellow Hero Backdrop (Matches v2 Mockup)
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 270,
+            child: ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(36),
+              ),
+              child: Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Color(0xFFFAFD16),
+                      Color(0xFFFFF56E),
+                    ],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
                   ),
                 ),
-              ),
-              Positioned(
-                bottom: 40,
-                left: -50,
-                child: Container(
-                  width: 180,
-                  height: 180,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppTheme.yellowSoft.withValues(alpha: 0.5),
-                  ),
-                ),
-              ),
-
-              Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 440),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // Brand Header (Official AppLogo)
-                        Center(
-                          child: Column(
-                            children: [
-                              const AppLogo(
-                                size: 82,
-                                borderRadius: 24,
-                              ),
-                              const SizedBox(height: 14),
-                              Text(
-                                'Jurnalku',
-                                style: AppTheme.brandTitle(
-                                  fontSize: 30,
-                                  fontWeight: FontWeight.w900,
-                                  color: AppTheme.textMain,
-                                  letterSpacing: -0.5,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              const Text(
-                                'Coffee Bikes • Sistem Manajemen & POS',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppTheme.textMuted,
-                                ),
-                              ),
-                            ],
-                          ),
+                child: Stack(
+                  children: [
+                    Positioned(
+                      top: -40,
+                      right: -30,
+                      child: Container(
+                        width: 155,
+                        height: 155,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.28),
                         ),
+                      ),
+                    ),
+                    Positioned(
+                      bottom: -24,
+                      left: -30,
+                      child: Container(
+                        width: 120,
+                        height: 120,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.22),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
 
-                        const SizedBox(height: 24),
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Brand Header (Official AppLogo berbingkai putih)
+                      Center(
+                        child: Column(
+                          children: [
+                            AppLogo(
+                              size: 80,
+                              borderRadius: 22,
+                              border: Border.all(
+                                color: Colors.white,
+                                width: 3,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.10),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 5),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              'Jurnalku',
+                              style: AppTheme.brandTitle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.w900,
+                                color: AppTheme.textMain,
+                                letterSpacing: -0.5,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            const Text(
+                              'Coffee Bikes • Sistem Manajemen & POS',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.blackSoft,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 20),
 
                     // Register Form Card
                     Container(
@@ -285,9 +318,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           const SizedBox(height: 8),
                           SmoothSegmentedControl<String>(
                             height: 44,
-                            borderRadius: 12,
+                            borderRadius: 14,
                             fontSize: 13,
-                            backgroundColor: AppTheme.bgInput,
+                            backgroundColor: AppTheme.bgCardElevated,
                             selectedValue: _selectedRole,
                             onChanged: (val) =>
                                 setState(() => _selectedRole = val),
@@ -618,10 +651,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ),
           ),
         ),
-      ],
-    ),
+      ),
+    ],
   ),
-),
 );
 }
 }

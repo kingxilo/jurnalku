@@ -1002,15 +1002,17 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
   // Floating Cart Bottom Bar (Brewly Style)
   Widget _buildCartBottomBar(BuildContext context, String cartId) {
     return Container(
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: AppTheme.bgCard,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: const Border(top: BorderSide(color: AppTheme.borderColor)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        border: Border(
+          top: BorderSide(color: AppTheme.heroYellowBorder, width: 1.5),
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 16,
-            offset: const Offset(0, -4),
+            color: Color.fromRGBO(28, 25, 23, 0.08),
+            blurRadius: 18,
+            offset: Offset(0, -4),
           ),
         ],
       ),
@@ -1030,12 +1032,16 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
                     padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 2),
                     child: Row(
                       children: [
-                        // Cart badge & count
+                        // Cart badge & count (Warm Yellow Accent)
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF1F5F9),
+                            color: AppTheme.yellowSoft,
                             borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: AppTheme.heroYellowBorder
+                                  .withValues(alpha: 0.65),
+                            ),
                           ),
                           child: Stack(
                             clipBehavior: Clip.none,
@@ -1058,16 +1064,20 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
                                   child: Container(
                                     key: ValueKey<int>(_cartItemCount),
                                     padding: const EdgeInsets.all(4),
-                                    decoration: const BoxDecoration(
-                                      color: AppTheme.textMain,
+                                    decoration: BoxDecoration(
+                                      color: AppTheme.primary,
                                       shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: AppTheme.textMain,
+                                        width: 1.2,
+                                      ),
                                     ),
                                     child: Text(
                                       '$_cartItemCount',
                                       style: const TextStyle(
                                         fontSize: 10,
-                                        fontWeight: FontWeight.w800,
-                                        color: Colors.white,
+                                        fontWeight: FontWeight.w900,
+                                        color: AppTheme.textMain,
                                       ),
                                     ),
                                   ),
@@ -1178,23 +1188,31 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
             ),
             const SizedBox(width: 6),
 
-            // Checkout Button (Desain referensi seperti tombol Batal: warna hijau, teks hijau)
+            // Checkout Button (Bright Brand Yellow CTA - Matches v2 Mockup)
             Tooltip(
               message: 'Lanjut Pembayaran',
-              child: InkWell(
+              child: SmoothPressScale(
+                pressedScale: 0.94,
                 onTap: _isProcessing
                     ? null
                     : () {
                         if (!_validateCartBeforeCheckout(cartId)) return;
                         _showCheckoutModal(context, cartId);
                       },
-                borderRadius: BorderRadius.circular(12),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   decoration: BoxDecoration(
-                    color: AppTheme.success.withAlpha(20),
+                    gradient: AppTheme.yellowButtonGradient,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppTheme.success.withAlpha(70)),
+                    border: Border.all(color: AppTheme.yellowDark),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppTheme.primary.withValues(alpha: 0.35),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
@@ -1202,13 +1220,14 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
                       Text(
                         'Bayar',
                         style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: AppTheme.success,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w900,
+                          color: AppTheme.textMain,
                         ),
                       ),
                       SizedBox(width: 4),
-                      Icon(Icons.arrow_forward_rounded, size: 16, color: AppTheme.success),
+                      Icon(Icons.arrow_forward_rounded,
+                          size: 16, color: AppTheme.textMain),
                     ],
                   ),
                 ),

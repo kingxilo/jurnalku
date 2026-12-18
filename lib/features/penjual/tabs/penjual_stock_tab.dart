@@ -306,6 +306,12 @@ class _PenjualStockTabState extends State<PenjualStockTab>
                         color: AppTheme.textDim,
                       ),
                     ),
+                    const SizedBox(height: 7),
+                    KGStockLevelBar(
+                      qty: stock,
+                      maxReference: 60,
+                      lowThreshold: 20,
+                    ),
                   ],
                 ),
               ),
