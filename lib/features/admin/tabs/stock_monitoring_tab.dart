@@ -324,8 +324,6 @@ class _WarehouseStockViewState extends State<_WarehouseStockView> {
                     borderRadius: BorderRadius.circular(10),
                     child: MenuImage(
                       imageUrl: menu.imageUrl,
-                      menuName: menu.name,
-                      category: menu.category,
                       width: 38,
                       height: 38,
                       fit: BoxFit.cover,
