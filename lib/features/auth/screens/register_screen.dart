@@ -189,126 +189,136 @@ class _RegisterScreenState extends State<RegisterScreen> {
             tooltip: 'Kembali',
           ),
         ),
-        body: SingleChildScrollView(
-          physics: const ClampingScrollPhysics(),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // ── Hero Section: Yellow Backdrop terikat langsung ke Header ──
-              Stack(
-                clipBehavior: Clip.none,
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            final dynamicTopGap =
+                ((constraints.maxHeight - topInset - bottomInset - 760) * 0.40)
+                    .clamp(4.0, 64.0);
+
+            return SingleChildScrollView(
+              physics: const ClampingScrollPhysics(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Positioned.fill(
-                    child: ClipRRect(
-                      key: const ValueKey('register-hero-backdrop'),
-                      borderRadius: const BorderRadius.vertical(
-                        bottom: Radius.circular(36),
-                      ),
-                      child: Container(
-                        decoration: const BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              Color(0xFFFAFD16),
-                              Color(0xFFFFF56E),
-                            ],
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
+                  // ── Hero Section: Yellow Backdrop terikat langsung ke Header ──
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned.fill(
+                        child: ClipRRect(
+                          key: const ValueKey('register-hero-backdrop'),
+                          borderRadius: const BorderRadius.vertical(
+                            bottom: Radius.circular(36),
+                          ),
+                          child: Container(
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [
+                                  Color(0xFFFAFD16),
+                                  Color(0xFFFFF56E),
+                                ],
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                              ),
+                            ),
+                            child: Stack(
+                              children: [
+                                Positioned(
+                                  top: topInset - 40,
+                                  right: -30,
+                                  child: Container(
+                                    width: 155,
+                                    height: 155,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color:
+                                          Colors.white.withValues(alpha: 0.28),
+                                    ),
+                                  ),
+                                ),
+                                Positioned(
+                                  bottom: -24,
+                                  left: -30,
+                                  child: Container(
+                                    width: 120,
+                                    height: 120,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color:
+                                          Colors.white.withValues(alpha: 0.22),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                        child: Stack(
-                          children: [
-                            Positioned(
-                              top: topInset - 40,
-                              right: -30,
-                              child: Container(
-                                width: 155,
-                                height: 155,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Colors.white.withValues(alpha: 0.28),
-                                ),
-                              ),
+                      ),
+                      Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 440),
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              24,
+                              topInset + kToolbarHeight + dynamicTopGap,
+                              24,
+                              26,
                             ),
-                            Positioned(
-                              bottom: -24,
-                              left: -30,
-                              child: Container(
-                                width: 120,
-                                height: 120,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Colors.white.withValues(alpha: 0.22),
+                            child: Column(
+                              children: [
+                                AppLogo(
+                                  size: 80,
+                                  borderRadius: 22,
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 3,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color:
+                                          Colors.black.withValues(alpha: 0.10),
+                                      blurRadius: 16,
+                                      offset: const Offset(0, 5),
+                                    ),
+                                  ],
                                 ),
-                              ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  'Jurnalku',
+                                  style: AppTheme.brandTitle(
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.w900,
+                                    color: AppTheme.textMain,
+                                    letterSpacing: -0.5,
+                                  ),
+                                ),
+                                const SizedBox(height: 3),
+                                const Text(
+                                  'Coffee Bikes • Sistem Manajemen & POS',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppTheme.blackSoft,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
+
                   Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 440),
                       child: Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          24,
-                          topInset + kToolbarHeight + 4,
-                          24,
-                          26,
-                        ),
+                        padding:
+                            EdgeInsets.fromLTRB(24, 18, 24, bottomInset + 24),
                         child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            AppLogo(
-                              size: 80,
-                              borderRadius: 22,
-                              border: Border.all(
-                                color: Colors.white,
-                                width: 3,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.10),
-                                  blurRadius: 16,
-                                  offset: const Offset(0, 5),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              'Jurnalku',
-                              style: AppTheme.brandTitle(
-                                fontSize: 28,
-                                fontWeight: FontWeight.w900,
-                                color: AppTheme.textMain,
-                                letterSpacing: -0.5,
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            const Text(
-                              'Coffee Bikes • Sistem Manajemen & POS',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                                color: AppTheme.blackSoft,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-
-              Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 440),
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(24, 18, 24, bottomInset + 24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
 
                     // Register Form Card
                     Container(
@@ -682,6 +692,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
             ],
           ),
+        );
+          },
         ),
       ),
     );

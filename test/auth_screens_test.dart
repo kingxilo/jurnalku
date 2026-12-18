@@ -111,6 +111,7 @@ void main() {
         tester.getRect(find.text('Coffee Bikes • Sistem Manajemen & POS'));
     final switcherRect =
         tester.getRect(find.byKey(const ValueKey('login-role-switcher')));
+    final footerRect = tester.getRect(find.text('Buat Akun'));
 
     // Yellow hero starts at very top (behind Android status bar)
     expect(backdropRect.top, closeTo(0.0, 0.5));
@@ -119,5 +120,7 @@ void main() {
     // Bottom edge of yellow hero wraps cleanly over the Admin/Penjual switcher
     expect(backdropRect.bottom, greaterThan(switcherRect.top));
     expect(backdropRect.bottom, lessThan(switcherRect.bottom));
+    // Vertically balanced (not crammed to top leaving a huge bottom gap)
+    expect(footerRect.bottom, greaterThan(700.0));
   });
 }
