@@ -97,6 +97,17 @@ class KopiGerobakApp extends StatelessWidget {
         title: 'Jurnalku',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
+        builder: (context, child) {
+          final mq = MediaQuery.of(context);
+          final clampedScaler = mq.textScaler.clamp(
+            minScaleFactor: 0.90,
+            maxScaleFactor: 1.12,
+          );
+          return MediaQuery(
+            data: mq.copyWith(textScaler: clampedScaler),
+            child: child ?? const SizedBox.shrink(),
+          );
+        },
         localizationsDelegates: const [
           GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,

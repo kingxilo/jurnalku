@@ -76,4 +76,48 @@ void main() {
 
     expect(find.text('Kode Admin'), findsNothing);
   });
+
+  testWidgets(
+      'LoginScreen yellow hero backdrop aligns precisely with switcher on tall Android viewport',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => AuthProvider()),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: const MediaQuery(
+            data: MediaQueryData(
+              size: Size(412, 915),
+              padding: EdgeInsets.only(top: 38, bottom: 24),
+            ),
+            child: LoginScreen(),
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    final backdropRect =
+        tester.getRect(find.byKey(const ValueKey('login-hero-backdrop')));
+    final subtitleRect =
+        tester.getRect(find.text('Coffee Bikes • Sistem Manajemen & POS'));
+    final switcherRect =
+        tester.getRect(find.byKey(const ValueKey('login-role-switcher')));
+
+    // Yellow hero starts at very top (behind Android status bar)
+    expect(backdropRect.top, closeTo(0.0, 0.5));
+    // Subtitle sits comfortably inside the yellow backdrop (never cut off!)
+    expect(subtitleRect.bottom, lessThan(backdropRect.bottom - 16));
+    // Bottom edge of yellow hero wraps cleanly over the Admin/Penjual switcher
+    expect(backdropRect.bottom, greaterThan(switcherRect.top));
+    expect(backdropRect.bottom, lessThan(switcherRect.bottom));
+  });
 }
