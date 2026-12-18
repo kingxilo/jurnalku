@@ -224,5 +224,137 @@ void main() {
       await tester.pumpAndSettle();
       expect(selected, '7 Hari');
     });
+
+    testWidgets(
+        'SmoothCategoryBar expands full-width cleanly when categories fit and scrolls on narrow widths',
+        (tester) async {
+      String selected = 'Semua';
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                // Ahem test font renders each char as 12x12px, so 540px fits all 4 categories
+                width: 540,
+                child: StatefulBuilder(
+                  builder: (context, setState) {
+                    return SmoothCategoryBar(
+                      outerPadding: EdgeInsets.zero,
+                      categories: const [
+                        'Semua',
+                        'Espresso Based',
+                        'Non-Coffee',
+                        'Snack',
+                      ],
+                      selectedCategory: selected,
+                      onSelected: (cat) => setState(() => selected = cat),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+      // White pill track container spans the full 540px available width without scroll view
+      final barSize = tester.getSize(find.byType(SmoothCategoryBar));
+      expect(barSize.width, closeTo(540.0, 0.5));
+      expect(find.byType(SingleChildScrollView), findsNothing);
+
+      await tester.tap(find.text('Non-Coffee'));
+      await tester.pumpAndSettle();
+      expect(selected, 'Non-Coffee');
+
+      // Narrow width fallback smoothly enables horizontal scrolling
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 240,
+                child: SmoothCategoryBar(
+                  outerPadding: EdgeInsets.zero,
+                  categories: const [
+                    'Semua',
+                    'Espresso Based',
+                    'Non-Coffee',
+                    'Snack',
+                  ],
+                  selectedCategory: selected,
+                  onSelected: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(SingleChildScrollView), findsOneWidget);
+    });
+
+    testWidgets(
+        'SmoothFilterChip keeps uniform height across chips with and without icons',
+        (tester) async {
+      String sortBy = 'default';
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) {
+                return Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      SmoothFilterChip(
+                        key: const ValueKey('chip-default'),
+                        label: 'Default / Populer',
+                        isSelected: sortBy == 'default',
+                        icon: sortBy == 'default' ? Icons.check_rounded : null,
+                        onTap: () => setState(() => sortBy = 'default'),
+                      ),
+                      SmoothFilterChip(
+                        key: const ValueKey('chip-cheap'),
+                        label: 'Harga Termurah',
+                        isSelected: sortBy == 'price_asc',
+                        icon: sortBy == 'price_asc'
+                            ? Icons.check_rounded
+                            : Icons.arrow_upward_rounded,
+                        onTap: () => setState(() => sortBy = 'price_asc'),
+                      ),
+                      SmoothFilterChip(
+                        key: const ValueKey('chip-name'),
+                        label: 'Nama: A - Z',
+                        isSelected: sortBy == 'name_asc',
+                        icon: sortBy == 'name_asc' ? Icons.check_rounded : null,
+                        onTap: () => setState(() => sortBy = 'name_asc'),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+      final hDefault = tester.getSize(find.byKey(const ValueKey('chip-default'))).height;
+      final hCheap = tester.getSize(find.byKey(const ValueKey('chip-cheap'))).height;
+      final hName = tester.getSize(find.byKey(const ValueKey('chip-name'))).height;
+
+      expect(hDefault, closeTo(hCheap, 1.0));
+      expect(hCheap, closeTo(hName, 1.0));
+
+      await tester.tap(find.byKey(const ValueKey('chip-cheap')));
+      await tester.pumpAndSettle();
+      expect(sortBy, 'price_asc');
+    });
   });
 }

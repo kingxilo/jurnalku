@@ -606,16 +606,16 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
                 ),
                 const SizedBox(height: 12),
 
-                // Category Chips (Morphing Spring Pill Bar)
+                // Category Chips (Morphing Spring Pill Bar - Full Width Aligned)
                 SmoothCategoryBar(
                   categories: _categories,
                   selectedCategory: _selectedCategory,
                   onSelected: (cat) => setState(() => _selectedCategory = cat),
-                  outerPadding: const EdgeInsets.symmetric(horizontal: 16),
+                  outerPadding: EdgeInsets.zero,
                   height: 42,
                   fontSize: 12,
                   chipPadding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 ),
               ],
             ),
@@ -2020,31 +2020,24 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
                           fontWeight: FontWeight.w800,
                           color: AppTheme.textMain)),
                   const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      SmoothFilterChip(
+                  SmoothSegmentedControl<bool>(
+                    height: 40,
+                    borderRadius: 14,
+                    fontSize: 12,
+                    backgroundColor: AppTheme.bgMain,
+                    selectedValue: tempAvailableOnly,
+                    onChanged: (val) =>
+                        setSheetState(() => tempAvailableOnly = val),
+                    options: const [
+                      SmoothSegmentOption(
+                        value: false,
                         label: 'Semua Menu',
-                        isSelected: !tempAvailableOnly,
-                        fontSize: 11.5,
-                        icon: !tempAvailableOnly ? Icons.check_rounded : null,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 9),
-                        onTap: () =>
-                            setSheetState(() => tempAvailableOnly = false),
+                        icon: Icons.grid_view_rounded,
                       ),
-                      SmoothFilterChip(
-                        label: 'Hanya Menu Ready (Stok Tersedia)',
-                        isSelected: tempAvailableOnly,
-                        fontSize: 11.5,
-                        icon: tempAvailableOnly
-                            ? Icons.check_rounded
-                            : Icons.check_circle_outline_rounded,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 9),
-                        onTap: () =>
-                            setSheetState(() => tempAvailableOnly = true),
+                      SmoothSegmentOption(
+                        value: true,
+                        label: 'Hanya Ready',
+                        icon: Icons.check_circle_outline_rounded,
                       ),
                     ],
                   ),
@@ -2060,20 +2053,33 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      _buildSortChip('Default / Populer', tempSort == 'default',
-                          () => setSheetState(() => tempSort = 'default')),
                       _buildSortChip(
-                          'Harga: Termurah (Rp ↑)',
-                          tempSort == 'price_asc',
-                          () => setSheetState(() => tempSort = 'price_asc')),
+                        'Default / Populer',
+                        tempSort == 'default',
+                        () => setSheetState(() => tempSort = 'default'),
+                      ),
                       _buildSortChip(
-                          'Harga: Tertinggi (Rp ↓)',
-                          tempSort == 'price_desc',
-                          () => setSheetState(() => tempSort = 'price_desc')),
-                      _buildSortChip('Nama: A - Z', tempSort == 'name_asc',
-                          () => setSheetState(() => tempSort = 'name_asc')),
-                      _buildSortChip('Nama: Z - A', tempSort == 'name_desc',
-                          () => setSheetState(() => tempSort = 'name_desc')),
+                        'Harga Termurah',
+                        tempSort == 'price_asc',
+                        () => setSheetState(() => tempSort = 'price_asc'),
+                        unselectedIcon: Icons.arrow_upward_rounded,
+                      ),
+                      _buildSortChip(
+                        'Harga Tertinggi',
+                        tempSort == 'price_desc',
+                        () => setSheetState(() => tempSort = 'price_desc'),
+                        unselectedIcon: Icons.arrow_downward_rounded,
+                      ),
+                      _buildSortChip(
+                        'Nama: A - Z',
+                        tempSort == 'name_asc',
+                        () => setSheetState(() => tempSort = 'name_asc'),
+                      ),
+                      _buildSortChip(
+                        'Nama: Z - A',
+                        tempSort == 'name_desc',
+                        () => setSheetState(() => tempSort = 'name_desc'),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -2159,13 +2165,19 @@ class _PenjualPosTabState extends State<PenjualPosTab> {
     );
   }
 
-  Widget _buildSortChip(String label, bool selected, VoidCallback onTap) {
+  Widget _buildSortChip(
+    String label,
+    bool selected,
+    VoidCallback onTap, {
+    IconData? unselectedIcon,
+  }) {
     return SmoothFilterChip(
       label: label,
       isSelected: selected,
       fontSize: 11.5,
-      icon: selected ? Icons.check_rounded : null,
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+      minHeight: 38,
+      icon: selected ? Icons.check_rounded : unselectedIcon,
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
       onTap: onTap,
     );
   }

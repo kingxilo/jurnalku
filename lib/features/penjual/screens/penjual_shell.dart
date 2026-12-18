@@ -171,31 +171,22 @@ class _PenjualShellState extends State<PenjualShell> {
         ),
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: SmoothPressScale(
-              pressedScale: 0.90,
-              onTap: () => _confirmLogout(context),
-              child: Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: Colors.black.withValues(alpha: 0.07),
-                  ),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color.fromRGBO(0, 0, 0, 0.08),
-                      blurRadius: 8,
-                      offset: Offset(0, 2),
+            padding: const EdgeInsets.only(right: 10),
+            child: Tooltip(
+              message: 'Keluar',
+              child: SmoothPressScale(
+                pressedScale: 0.86,
+                onTap: () => _confirmLogout(context),
+                child: const SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: Center(
+                    child: Icon(
+                      Icons.logout_rounded,
+                      size: 22,
+                      color: AppTheme.textMain,
                     ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.logout_rounded,
-                  size: 19,
-                  color: AppTheme.textMain,
+                  ),
                 ),
               ),
             ),
